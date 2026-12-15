@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Game architecture
+- Keep deterministic platform physics and puzzle state in `src/game/engine.ts`, separate from rendering, so gameplay rules remain testable.
+- Draw original scenery and sprites on the fixed 640×360 canvas in `src/game/art.ts`; integer coordinates and pixelated scaling preserve crisp artwork.
+- Keep browser input, animation lifecycle, and synthesized audio in `src/game/BunnyGame.tsx`; browser APIs run only in effects or event handlers for SSR safety.
