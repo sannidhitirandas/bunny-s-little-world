@@ -225,4 +225,50 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--forest); outlin
 @media (min-width: 1500px) { .little-world { padding-top: 20px; } .intro-line { padding-top: 40px; padding-bottom: 32px; } }
 @media (max-width: 900px) { .little-world { padding: 0 25px; }.site-header { height: 95px; }.title-content { top: 8%; }.title-content h1 { font-size: 54px; margin: 14px 0 12px; }.title-content p { font-size: 12px; margin-bottom: 14px; }.title-caption { margin-top: 14px; font-size: 10px; }.play-button { padding: 9px 16px; min-width: 175px; font-size: 20px; }.feature-row { gap: 15px; padding-left: 0; padding-right: 0; }.feature { gap: 10px; }.feature-icon { width: 34px; height: 34px; }.feature h3 { font-size: 16px; }.feature p { font-size: 10px; }.pixel-panel { padding: 18px; max-width: 360px; }.tutorial-panel .bunny-mark.large { width: 36px; height: 36px; margin: 10px 0 0; }.pixel-panel h2 { font-size: 27px; margin: 8px 0; }.pixel-panel p { margin-bottom: 12px; }.tutorial-steps { gap: 8px; margin-bottom: 14px; }.pixel-panel small { margin-top: 12px; }.panel-eyebrow { font-size: 10px; } }
 @media (max-width: 600px) { .little-world { padding: 0 14px; }.site-header { height: 84px; }.brand { font-size: 14px; letter-spacing: .5px; gap: 9px; }.brand-icon { width: 34px; height: 34px; }.brand-subtitle { font-size: 9px; }.header-note { font-size: 0; }.intro-line { padding: 22px 0; font-size: 10px; gap: 7px; }.game-toolbar { height: 42px; padding: 0 12px; }.level-label { font-size: 10px; gap: 6px; letter-spacing: .5px; }.flower-symbol { font-size: 17px; }.sound-label { display: none; }.toolbar-actions { gap: 2px; }.scene { aspect-ratio: 4/3; }.game-canvas { height: 100%; width: 133.333%; margin-left: -16.666%; }.title-content { left: 3%; width: 82%; top: 11%; }.title-content h1 { font-size: clamp(40px,10.6vw,58px); letter-spacing: -1.5px; margin: 14px 0 12px; }.adventure-badge { font-size: 8px; padding: 5px 8px; letter-spacing: 1px; }.title-content p { font-size: 10px; line-height: 1.6; margin-bottom: 14px; }.title-caption { font-size: 9px; margin-top: 13px; }.play-button { font-size: 18px; min-width: 163px; padding: 8px 14px; }.scene-corner-note { bottom: 10px; right: 9px; font-size: 7px; gap: 4px; }.scene-corner-note svg { width: 9px; }.game-bottom-bar { height: 39px; padding: 0 12px; }.bottom-note { font-size: 9px; gap: 5px; }.chapter-note { display: none; }.controls-heading>span { font-size: 9px; max-width: 210px; line-height: 1.5; }.controls-heading button { font-size: 10px; white-space: nowrap; }.controls-help { flex-wrap: wrap; gap: 15px 23px; margin: 22px 0 27px; }.controls-help>span { font-size: 10px; gap: 4px; }.controls-help kbd { min-width: 22px; font-size: 10px; }.feature-row { grid-template-columns: 1fr; gap: 23px; padding: 24px 8px; }.feature { gap: 14px; }.feature-icon { width: 40px; height: 40px; }.feature h3 { font-size: 18px; }.feature p { font-size: 11px; }.feature p br { display: none; }.site-footer { font-size: 9px; padding: 22px 0 28px; flex-direction: column; align-items: center; gap: 10px; }.touch-controls { display: flex; }.hud { left: 8px; top: 8px; padding: 7px 9px; gap: 8px; }.hud-item { gap: 3px; font-size: 14px; }.hud-item>span { font-size: 10px; }.hud-item svg { width: 14px; height: 16px; }.key-status>span { display: none; }.bridge-status { right: 8px; top: 8px; font-size: 10px; padding: 8px; gap: 4px; }.game-message { font-size: 11px; padding: 6px 8px; bottom: 10px; max-width: 85%; }.game-message .bunny-mark { width: 18px; height: 18px; }.modal-veil { padding: 9px; }.pixel-panel { padding: 12px 15px; max-width: 300px; }.panel-eyebrow { font-size: 8px; }.tutorial-panel .bunny-mark.large { display: none; }.pixel-panel h2 { font-size: 25px; margin: 10px 0 7px; }.pixel-panel p { font-size: 10px; line-height: 1.6; margin-bottom: 12px; }.tutorial-steps { font-size: 10px; gap: 9px; margin-bottom: 13px; }.tutorial-steps svg { width: 13px; height: 13px; }.pixel-panel .pixel-button { font-size: 17px; padding: 7px 14px; min-width: 163px; }.pixel-panel small { font-size: 8px; margin-top: 11px; }.bunny-mark.large { width: 35px; height: 35px; margin: 12px 0 0; }.victory-bunny { gap: 20px; font-size: 20px; }.completion-treasures { font-size: 12px; gap: 16px; margin-bottom: 15px; }.text-button { margin-top: 15px; font-size: 10px; }.pause-flower { font-size: 40px; }.below-game { margin-top: 26px; } }
+/* Playable-screen polish and compact journey records. */
+.title-best { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 16px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 4px; background: color-mix(in oklch, var(--cream) 78%, transparent); color: var(--forest); font: 11px var(--font-pixel); box-shadow: 0 2px 0 var(--panel-shadow); }
+.title-best>svg:first-child, .personal-best svg { color: var(--pink-shadow); }
+.title-best>svg:nth-of-type(2) { color: var(--honey); }
+.title-best .carrot-icon { width: 11px; height: 14px; }
+.best-divider { width: 1px; height: 12px; margin: 0 3px; background: var(--border); }
+.run-time { position: absolute; top: 17px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 7px 10px; border: 2px solid var(--border); border-radius: 5px; background: var(--cream); color: var(--forest); font: 13px var(--font-pixel); box-shadow: 0 3px 0 var(--panel-shadow); }
+.checkpoint-status { position: absolute; left: 16px; bottom: 16px; display: flex; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid color-mix(in oklch, var(--sage) 50%, var(--border)); border-radius: 4px; background: color-mix(in oklch, var(--sage) 22%, var(--cream)); color: var(--forest); font: 11px var(--font-pixel); }
+.checkpoint-status+.game-message { bottom: 51px; }
+.completion-time { display: flex; align-items: center; gap: 8px; margin: -4px 0 15px; color: var(--muted-foreground); font: 13px var(--font-pixel); }
+.completion-time b { color: var(--forest); font-size: 17px; }
+.personal-best { display: flex; align-items: center; gap: 6px; margin: -10px 0 20px; color: var(--muted-foreground); font: 11px var(--font-pixel); }
+.completion-panel { padding-top: 22px; padding-bottom: 22px; }
+.completion-panel .victory-bunny .bunny-mark { margin-top: 12px; }
+.touch-controls { touch-action: none; overscroll-behavior: contain; user-select: none; }
+.touch-button { min-width: 60px; min-height: 52px; }
+.scene { overscroll-behavior: contain; }
+.modal-veil { overscroll-behavior: contain; }
+
+@media (max-width: 900px) {
+  .run-time { top: 12px; font-size: 11px; padding: 6px 8px; }
+  .checkpoint-status { font-size: 9px; }
+}
+@media (max-width: 600px) {
+  .scene:not(.title-scene) { aspect-ratio: 16/9; }
+  .scene:not(.title-scene) .game-canvas { width: 100%; height: 100%; margin-left: 0; }
+  .title-scene .game-canvas { touch-action: pan-y; }
+  .title-best { margin-top: 10px; padding: 4px 7px; font-size: 8px; gap: 4px; }
+  .run-time { top: auto; bottom: 8px; left: 8px; transform: none; padding: 4px 6px; border-width: 1px; font-size: 9px; }
+  .run-time svg { width: 10px; }
+  .checkpoint-status { left: auto; right: 8px; bottom: 8px; padding: 4px 5px; font-size: 8px; }
+  .checkpoint-status+.game-message { bottom: 37px; }
+  .game-message { bottom: 36px; max-width: 92%; text-align: left; }
+  .fit-view { bottom: 7px; right: 7px; width: 22px; height: 22px; }
+  .checkpoint-status~.fit-view { right: 7px; bottom: 34px; }
+  .modal-veil { position: fixed; z-index: 50; padding: 16px; background: color-mix(in oklch, var(--forest) 45%, transparent); }
+  .pixel-panel { max-width: 340px; padding: 20px; max-height: calc(100dvh - 32px); overflow-y: auto; }
+  .tutorial-panel .bunny-mark.large { display: block; width: 40px; height: 40px; }
+  .pixel-panel h2 { font-size: 28px; }
+  .pixel-panel p { font-size: 12px; }
+  .tutorial-steps { font-size: 12px; }
+  .pixel-panel small, .text-button { font-size: 10px; }
+  .touch-controls { padding: 14px 3px 0; }
+  .touch-button { width: 64px; height: 56px; }
+  .touch-jump { width: 96px; }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
