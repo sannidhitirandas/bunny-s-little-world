@@ -12,6 +12,7 @@ import {
   KeyRound,
   Leaf,
   Maximize,
+  Minimize,
   Pause,
   Play,
   RotateCcw,
@@ -68,6 +69,7 @@ function ControlsHelp() {
 
 export function BunnyGame() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const fullscreenRef = useRef<HTMLDivElement>(null);
   const gameRef = useRef(createGame());
   const inputRef = useRef<Input>(emptyInput());
   const screenRef = useRef<Screen>("title");
@@ -81,6 +83,7 @@ export function BunnyGame() {
   const [tutorial, setTutorial] = useState(false);
   const [muted, setMuted] = useState(false);
   const [ready, setReady] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [best, setBest] = useState<BestScores>({ ...EMPTY_BEST });
   const [hud, setHud] = useState(emptyHud);
 
@@ -161,6 +164,23 @@ export function BunnyGame() {
       // Graceful silent fallback when audio is unavailable or blocked.
     }
   }, [setAmbience]);
+
+  const toggleFullscreen = useCallback(async () => {
+    const target = fullscreenRef.current;
+    if (!target) return;
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (target.requestFullscreen) await target.requestFullscreen();
+    } catch {
+      // Fullscreen is optional; the game remains playable without it.
+    }
+  }, []);
+
+  useEffect(() => {
+    const syncFullscreen = () => setIsFullscreen(document.fullscreenElement === fullscreenRef.current);
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+  }, []);
 
   const fitView = useCallback(() => {
     zoomRef.current = { scale: 1, x: 0, y: 0 };
@@ -391,7 +411,7 @@ export function BunnyGame() {
   const hasBest = best.time !== null || best.stars > 0 || best.carrots > 0;
 
   return (
-    <div className={`little-world screen-${screen}`}>
+    <div ref={fullscreenRef} className={`little-world screen-${screen}`}>
       <header className="site-header">
         <a href="/" className="brand" aria-label="Bunny's Little World home">
           <span className="brand-icon"><BunnyMark /></span>
@@ -414,6 +434,9 @@ export function BunnyGame() {
                 {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
               </button>
               {inGame && <>
+                <button className="icon-button" onClick={() => void toggleFullscreen()} aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"} title={isFullscreen ? "Exit fullscreen (Esc)" : "Play fullscreen"}>
+                  {isFullscreen ? <Minimize size={17} /> : <Maximize size={17} />}
+                </button>
                 <button className="icon-button" onClick={() => start(false)} aria-label="Restart level" title="Restart level"><RotateCcw size={17} /></button>
                 <button
                   className="icon-button"
