@@ -365,3 +365,59 @@ describe("Checkpoint and restart", () => {
     expect(fresh.bunny.x).toBe(START.x);
   });
 });
+
+
+describe("Enchanted Mushroom Grove level", () => {
+  it("starts with fresh collectibles, hearts, enemies, and two ordered runestones", () => {
+    const grove = createGame(2);
+    expect(grove.level).toBe(2);
+    expect(grove.switchStage).toBe(0);
+    expect(grove.health).toBe(3);
+    expect(grove.items.every((item) => !item.collected)).toBe(true);
+    expect(grove.enemies.every((enemy) => enemy.alive)).toBe(true);
+    expect(grove.bridge).toBe(false);
+  });
+
+  it("requires the first runestone before the second and opens the grove bridge only after both", () => {
+    const grove = createGame(2);
+    grove.enemies.forEach((enemy) => { enemy.alive = false; });
+    grove.bunny.x = 726;
+    step(grove, idle, FIXED_STEP);
+    expect(grove.switchStage).toBe(0);
+    expect(grove.bridge).toBe(false);
+    grove.bunny.x = 405;
+    step(grove, idle, FIXED_STEP);
+    expect(grove.switchStage).toBe(1);
+    expect(grove.bridge).toBe(false);
+    grove.bunny.x = 726;
+    step(grove, idle, FIXED_STEP);
+    expect(grove.switchStage).toBe(2);
+    expect(grove.bridge).toBe(true);
+  });
+
+  it("requires the grove key as well as both runestones to finish Level 2", () => {
+    const grove = createGame(2);
+    grove.enemies.forEach((enemy) => { enemy.alive = false; });
+    grove.switchStage = 2;
+    grove.bridge = true;
+    grove.bunny.x = EXIT.x;
+    step(grove, idle, FIXED_STEP);
+    expect(grove.won).toBe(false);
+    grove.key = true;
+    step(grove, idle, FIXED_STEP);
+    expect(grove.won).toBe(true);
+  });
+
+  it("keeps Level 1 puzzle behavior independent from Level 2 runestone state", () => {
+    const forest = createGame(1);
+    expect(forest.level).toBe(1);
+    expect(forest.switchStage).toBe(0);
+    forest.bunny.x = SWITCH.x;
+    step(forest, idle, FIXED_STEP);
+    expect(forest.bridge).toBe(true);
+    expect(forest.switchStage).toBe(0);
+    const freshGrove = createGame(2);
+    expect(freshGrove.bridge).toBe(false);
+    expect(freshGrove.switchStage).toBe(0);
+  });
+});
