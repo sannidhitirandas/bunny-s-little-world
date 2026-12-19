@@ -246,7 +246,8 @@ export function BunnyGame() {
   };
 
   useEffect(() => {
-    const saved = readBest(getBrowserStorage());
+    const saved = readBest(getBrowserStorage(), 1);
+    try { setLevel2Unlocked(getBrowserStorage()?.getItem("bunnys-little-world.level-2-unlocked") === "true"); } catch { setLevel2Unlocked(false); }
     bestRef.current = saved;
     setBest(saved);
     setReady(true);
@@ -269,14 +270,18 @@ export function BunnyGame() {
           for (const event of step(game, inputRef.current, FIXED_STEP)) sound(event);
           accumulator -= FIXED_STEP;
           if (game.won) {
-            const nextBest = updateBest(bestRef.current, {
+            const nextBest = updateBest(readBest(getBrowserStorage(), game.level), {
               time: game.time,
               stars: game.stars,
               carrots: game.carrots,
             });
             bestRef.current = nextBest;
             setBest(nextBest);
-            writeBest(getBrowserStorage(), nextBest);
+            writeBest(getBrowserStorage(), nextBest, game.level);
+            if (game.level === 1) {
+              try { getBrowserStorage()?.setItem("bunnys-little-world.level-2-unlocked", "true"); } catch { setLevel2Unlocked(false); }
+              setLevel2Unlocked(true);
+            }
             changeScreen("complete");
             accumulator = 0;
             break;
@@ -490,8 +495,8 @@ export function BunnyGame() {
               <span className="flower-symbol">✿</span>
               {inGame ? (
                 <>
-                  <span>01</span>
-                  <span className="toolbar-divider" /> Whispering Woods
+                  <span>0{currentLevel}</span>
+                  <span className="toolbar-divider" /> {currentLevel === 1 ? "Whispering Woods" : "Enchanted Mushroom Grove"}
                 </>
               ) : (
                 <>A LITTLE PLACE TO PLAY</>
@@ -569,6 +574,9 @@ export function BunnyGame() {
                 >
                   <Play size={18} fill="currentColor" /> Let's play <ChevronRight size={18} />
                 </button>
+                {level2Unlocked && (
+                  <button className="pixel-button" onClick={() => start(false, 2)}><Sparkles size={15} /> Enter Mushroom Grove <ChevronRight size={16} /></button>
+                )}
                 {hasBest ? (
                   <div className="title-best" aria-label="Your best adventure">
                     <Trophy size={13} />
