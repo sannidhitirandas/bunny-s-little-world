@@ -391,6 +391,24 @@ export function render(c: Ctx, g: GameState, title = false) {
   }
   c.restore();
 
+  if (!title && g.level === 2) {
+    c.save();
+    c.translate(-Math.round(cam), 0);
+    const groveMushrooms = [
+      [95, 300, 3, "#b58ce8"], [330, 254, 2, "#e49acb"],
+      [560, 210, 2, "#8fd9d0"], [875, 300, 3, "#b58ce8"],
+      [1125, 252, 2, "#e49acb"], [1390, 300, 3, "#8fd9d0"],
+    ] as const;
+    for (const [x, y, scale, cap] of groveMushrooms) {
+      block(c, x - 3 * scale, y - 18 * scale, 6 * scale, 18 * scale, "#eee2d6");
+      block(c, x - 12 * scale, y - 20 * scale, 24 * scale, 7 * scale, cap);
+      block(c, x - 8 * scale, y - 25 * scale, 16 * scale, 6 * scale, cap);
+      block(c, x - 5 * scale, y - 19 * scale, 4 * scale, 2 * scale, "#fff4c7");
+    }
+    c.restore();
+    c.fillStyle = "rgba(22, 16, 48, 0.22)";
+    c.fillRect(0, 0, VIEW_W, VIEW_H);
+  }
   // Slow square petals and tiny fireflies add life without per-frame allocation or assets.
   for (let i = 0; i < 9; i++) {
     const x = (i * 83 + t * (4 + (i % 3))) % 650;
