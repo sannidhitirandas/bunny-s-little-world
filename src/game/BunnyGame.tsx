@@ -109,6 +109,8 @@ export function BunnyGame() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [best, setBest] = useState<BestScores>({ ...EMPTY_BEST });
   const [hud, setHud] = useState(emptyHud);
+  const [level2Unlocked, setLevel2Unlocked] = useState(false);
+  const [currentLevel, setCurrentLevel] = useState<1 | 2>(1);
 
   const setAmbience = useCallback((level: number) => {
     const audio = audioRef.current;
@@ -217,9 +219,11 @@ export function BunnyGame() {
     if (canvasRef.current) canvasRef.current.style.transform = "";
   }, []);
 
-  const start = (showTutorial: boolean) => {
+  const start = (showTutorial: boolean, level: 1 | 2 = 1) => {
     unlockAudio();
-    gameRef.current = createGame();
+    setCurrentLevel(level);
+    setBest(readBest(getBrowserStorage(), level));
+    gameRef.current = createGame(level);
     fitView();
     setHud({ ...emptyHud });
     tutorialRef.current = showTutorial;
