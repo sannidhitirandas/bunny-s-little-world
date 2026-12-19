@@ -272,3 +272,10 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--forest); outlin
   .touch-jump { width: 96px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+
+/* Full-page immersive play */
+.little-world:fullscreen { width:100vw; height:100dvh; overflow:auto; padding:16px clamp(14px,3vw,36px); background:var(--background); }
+.little-world:fullscreen .game-main { width:100%; max-width:1100px; }
+.little-world:fullscreen .intro-line { padding-top:12px; padding-bottom:12px; }
+.little-world:fullscreen .below-game { margin-top:18px; }
+.little-world:fullscreen .site-footer { padding-bottom:12px; }
