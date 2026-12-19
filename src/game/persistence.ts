@@ -1,4 +1,6 @@
 export const BEST_SCORE_KEY = "bunnys-little-world.best.v1";
+export const bestScoreKey = (level: 1 | 2 = 1) =>
+  level === 1 ? BEST_SCORE_KEY : `${BEST_SCORE_KEY}.level-${level}`;
 
 export type BestScores = {
   time: number | null;
@@ -42,9 +44,9 @@ export function parseBest(raw: string | null): BestScores {
   }
 }
 
-export function readBest(storage: StorageLike | null): BestScores {
+export function readBest(storage: StorageLike | null, level: 1 | 2 = 1): BestScores {
   try {
-    return parseBest(storage?.getItem(BEST_SCORE_KEY) ?? null);
+    return parseBest(storage?.getItem(bestScoreKey(level)) ?? null);
   } catch {
     return { ...EMPTY_BEST };
   }
@@ -59,10 +61,14 @@ export function updateBest(best: BestScores, run: RunResult): BestScores {
   };
 }
 
-export function writeBest(storage: StorageLike | null, best: BestScores): boolean {
+export function writeBest(
+  storage: StorageLike | null,
+  best: BestScores,
+  level: 1 | 2 = 1,
+): boolean {
   try {
     if (!storage) return false;
-    storage.setItem(BEST_SCORE_KEY, JSON.stringify(best));
+    storage.setItem(bestScoreKey(level), JSON.stringify(best));
     return true;
   } catch {
     return false;

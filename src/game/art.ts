@@ -274,7 +274,7 @@ function critter(c: Ctx, enemy: Enemy, t: number, lavender: boolean) {
 
 export function render(c: Ctx, g: GameState, title = false) {
   c.imageSmoothingEnabled = false;
-  block(c, 0, 0, VIEW_W, VIEW_H, C.sky);
+  block(c, 0, 0, VIEW_W, VIEW_H, !title && g.level === 2 ? "#242044" : C.sky);
   const cam = title ? 0 : g.camera;
   const t = g.time;
 
@@ -286,7 +286,7 @@ export function render(c: Ctx, g: GameState, title = false) {
       0.8 + (i % 2) * 0.4,
     );
   for (let i = -1; i < 17; i++) pine(c, i * 76 - cam * 0.2, 259, 1.7 + (i % 3) * 0.2, C.far);
-  block(c, 0, 266, VIEW_W, 94, C.mist);
+  block(c, 0, 266, VIEW_W, 94, !title && g.level === 2 ? "#393354" : C.mist);
   for (let i = -1; i < 15; i++)
     tree(c, i * 115 - cam * 0.45, 292, 1.15 + (Math.abs(i) % 3) * 0.3, C.leaf);
 
@@ -309,7 +309,8 @@ export function render(c: Ctx, g: GameState, title = false) {
     itemArt(c, 530, 250 + Math.sin(t) * 3, "star");
     block(c, 475, 284, 6, 3, C.pink);
   } else {
-    water(c, 810, 326, 200, 34, t);
+    if (g.level === 1) water(c, 810, 326, 200, 34, t);
+    else block(c, 810, 326, 200, 34, "#51466f");
     for (const p of PLATFORMS) ground(c, p.x, p.y, p.w, p.h, p.h < 30);
     for (let i = 0; i < 50; i++) {
       const x = i * 31 + 12;
@@ -332,9 +333,18 @@ export function render(c: Ctx, g: GameState, title = false) {
       c.textAlign = "center";
       c.fillText("a sleepy bridge...", 910, 340);
     }
-    block(c, SWITCH.x - 2, 296, 36, 4, C.soil);
-    block(c, SWITCH.x, g.bridge ? 297 : 292, 32, g.bridge ? 3 : 6, g.bridge ? C.light : C.pink);
-    block(c, SWITCH.x + 12, 273, 8, 8, g.bridge ? C.light : C.pink);
+    if (g.level === 1) {
+      block(c, SWITCH.x - 2, 296, 36, 4, C.soil);
+      block(c, SWITCH.x, g.bridge ? 297 : 292, 32, g.bridge ? 3 : 6, g.bridge ? C.light : C.pink);
+      block(c, SWITCH.x + 12, 273, 8, 8, g.bridge ? C.light : C.pink);
+    } else {
+      for (const [index, x] of [405, 726].entries()) {
+        const awake = index < g.switchStage;
+        block(c, x - 2, 296, 38, 4, "#62527d");
+        block(c, x, awake ? 297 : 292, 34, awake ? 3 : 6, awake ? "#a8f0dc" : "#a58ad5");
+        block(c, x + 12, 273, 9, 8, awake ? "#d4fff0" : "#bd9bea");
+      }
+    }
     checkpoint(c, g.checkpoint, t);
     door(c, EXIT.x, EXIT.y, g.key && g.bridge);
 
@@ -381,6 +391,27 @@ export function render(c: Ctx, g: GameState, title = false) {
   }
   c.restore();
 
+  if (!title && g.level === 2) {
+    c.save();
+    c.translate(-Math.round(cam), 0);
+    const groveMushrooms = [
+      [95, 300, 3, "#b58ce8"],
+      [330, 254, 2, "#e49acb"],
+      [560, 210, 2, "#8fd9d0"],
+      [875, 300, 3, "#b58ce8"],
+      [1125, 252, 2, "#e49acb"],
+      [1390, 300, 3, "#8fd9d0"],
+    ] as const;
+    for (const [x, y, scale, cap] of groveMushrooms) {
+      block(c, x - 3 * scale, y - 18 * scale, 6 * scale, 18 * scale, "#eee2d6");
+      block(c, x - 12 * scale, y - 20 * scale, 24 * scale, 7 * scale, cap);
+      block(c, x - 8 * scale, y - 25 * scale, 16 * scale, 6 * scale, cap);
+      block(c, x - 5 * scale, y - 19 * scale, 4 * scale, 2 * scale, "#fff4c7");
+    }
+    c.restore();
+    c.fillStyle = "rgba(22, 16, 48, 0.22)";
+    c.fillRect(0, 0, VIEW_W, VIEW_H);
+  }
   // Slow square petals and tiny fireflies add life without per-frame allocation or assets.
   for (let i = 0; i < 9; i++) {
     const x = (i * 83 + t * (4 + (i % 3))) % 650;

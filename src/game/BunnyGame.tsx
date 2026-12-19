@@ -41,6 +41,7 @@ const emptyHud = {
   carrots: 0,
   key: false,
   bridge: false,
+  switchStage: 0,
   checkpoint: false,
   health: 3,
   message: "",
@@ -109,6 +110,8 @@ export function BunnyGame() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [best, setBest] = useState<BestScores>({ ...EMPTY_BEST });
   const [hud, setHud] = useState(emptyHud);
+  const [level2Unlocked, setLevel2Unlocked] = useState(false);
+  const [currentLevel, setCurrentLevel] = useState<1 | 2>(1);
 
   const setAmbience = useCallback((level: number) => {
     const audio = audioRef.current;
@@ -217,9 +220,11 @@ export function BunnyGame() {
     if (canvasRef.current) canvasRef.current.style.transform = "";
   }, []);
 
-  const start = (showTutorial: boolean) => {
+  const start = (showTutorial: boolean, level: 1 | 2 = 1) => {
     unlockAudio();
-    gameRef.current = createGame();
+    setCurrentLevel(level);
+    setBest(readBest(getBrowserStorage(), level));
+    gameRef.current = createGame(level);
     fitView();
     setHud({ ...emptyHud });
     tutorialRef.current = showTutorial;
@@ -242,7 +247,14 @@ export function BunnyGame() {
   };
 
   useEffect(() => {
-    const saved = readBest(getBrowserStorage());
+    const saved = readBest(getBrowserStorage(), 1);
+    try {
+      setLevel2Unlocked(
+        getBrowserStorage()?.getItem("bunnys-little-world.level-2-unlocked") === "true",
+      );
+    } catch {
+      setLevel2Unlocked(false);
+    }
     bestRef.current = saved;
     setBest(saved);
     setReady(true);
@@ -265,14 +277,22 @@ export function BunnyGame() {
           for (const event of step(game, inputRef.current, FIXED_STEP)) sound(event);
           accumulator -= FIXED_STEP;
           if (game.won) {
-            const nextBest = updateBest(bestRef.current, {
+            const nextBest = updateBest(readBest(getBrowserStorage(), game.level), {
               time: game.time,
               stars: game.stars,
               carrots: game.carrots,
             });
             bestRef.current = nextBest;
             setBest(nextBest);
-            writeBest(getBrowserStorage(), nextBest);
+            writeBest(getBrowserStorage(), nextBest, game.level);
+            if (game.level === 1) {
+              try {
+                getBrowserStorage()?.setItem("bunnys-little-world.level-2-unlocked", "true");
+              } catch {
+                setLevel2Unlocked(false);
+              }
+              setLevel2Unlocked(true);
+            }
             changeScreen("complete");
             accumulator = 0;
             break;
@@ -291,6 +311,7 @@ export function BunnyGame() {
           carrots: game.carrots,
           key: game.key,
           bridge: game.bridge,
+          switchStage: game.switchStage,
           checkpoint: game.checkpoint,
           health: game.health,
           message: game.time < game.messageUntil ? game.message : "",
@@ -486,8 +507,9 @@ export function BunnyGame() {
               <span className="flower-symbol">✿</span>
               {inGame ? (
                 <>
-                  <span>01</span>
-                  <span className="toolbar-divider" /> Whispering Woods
+                  <span>0{currentLevel}</span>
+                  <span className="toolbar-divider" />{" "}
+                  {currentLevel === 1 ? "Whispering Woods" : "Enchanted Mushroom Grove"}
                 </>
               ) : (
                 <>A LITTLE PLACE TO PLAY</>
@@ -515,7 +537,7 @@ export function BunnyGame() {
                   </button>
                   <button
                     className="icon-button"
-                    onClick={() => start(false)}
+                    onClick={() => start(false, currentLevel)}
                     aria-label="Restart level"
                     title="Restart level"
                   >
@@ -565,6 +587,11 @@ export function BunnyGame() {
                 >
                   <Play size={18} fill="currentColor" /> Let's play <ChevronRight size={18} />
                 </button>
+                {level2Unlocked && (
+                  <button className="pixel-button" onClick={() => start(false, 2)}>
+                    <Sparkles size={15} /> Enter Mushroom Grove <ChevronRight size={16} />
+                  </button>
+                )}
                 {hasBest ? (
                   <div className="title-best" aria-label="Your best adventure">
                     <Trophy size={13} />
@@ -618,7 +645,11 @@ export function BunnyGame() {
                 </div>
                 <div className={`bridge-status ${hud.bridge ? "is-done" : ""}`}>
                   {hud.bridge ? <Check size={14} /> : <span className="little-dot" />}
-                  {hud.bridge ? "Bridge awake" : "Bridge asleep"}
+                  {currentLevel === 1
+                    ? hud.bridge
+                      ? "Bridge awake"
+                      : "Bridge asleep"
+                    : `Runestones ${hud.switchStage}/2`}
                 </div>
                 {hud.checkpoint && (
                   <div className="checkpoint-status">
@@ -646,7 +677,9 @@ export function BunnyGame() {
                   <BunnyMark large />
                   <h2 id="tutorial-title">A hop away from home</h2>
                   <p>
-                    The woodland gate is locked.
+                    {currentLevel === 1
+                      ? "The woodland gate is locked."
+                      : "The grove gate is sealed. Wake two runestones in order."}
                     <br />A little curiosity will lead you through.
                   </p>
                   <div className="tutorial-steps">
@@ -654,10 +687,16 @@ export function BunnyGame() {
                       <KeyRound /> Find the key in the treetops
                     </span>
                     <span>
-                      <Leaf /> Step on the pink bridge switch
+                      <Leaf />{" "}
+                      {currentLevel === 1
+                        ? "Step on the pink bridge switch"
+                        : "Wake the two runestones in order"}
                     </span>
                     <span>
-                      <Heart /> Follow the path to the woodland gate
+                      <Heart />{" "}
+                      {currentLevel === 1
+                        ? "Follow the path to the woodland gate"
+                        : "Follow the path to the grove gate"}
                     </span>
                     <span>
                       <ArrowUp /> Stomp critters from above to bounce; avoid their sides!
@@ -713,17 +752,25 @@ export function BunnyGame() {
                   aria-modal="true"
                   aria-labelledby="complete-title"
                 >
-                  <span className="panel-eyebrow">WHISPERING WOODS · COMPLETE</span>
+                  <span className="panel-eyebrow">
+                    {currentLevel === 1
+                      ? "WHISPERING WOODS · COMPLETE"
+                      : "MUSHROOM GROVE · COMPLETE"}
+                  </span>
                   <div className="victory-bunny">
                     <span>✦</span>
                     <BunnyMark large />
                     <span>✦</span>
                   </div>
-                  <h2 id="complete-title">Home, sweet burrow!</h2>
+                  <h2 id="complete-title">
+                    {currentLevel === 1 ? "Home, sweet burrow!" : "The grove is glowing!"}
+                  </h2>
                   <p>
                     A brave little hop. A lovely little adventure.
                     <br />
-                    You made the forest a little brighter.
+                    {currentLevel === 1
+                      ? "You made the forest a little brighter."
+                      : "You brought a little moonlight back to the grove."}
                   </p>
                   <div className="completion-time">
                     <Clock3 size={15} />
@@ -741,10 +788,14 @@ export function BunnyGame() {
                   <div className="personal-best">
                     <Trophy size={13} /> Personal best: {formatTime(best.time)}
                   </div>
-                  <button className="pixel-button" onClick={() => changeScreen("soon")}>
-                    What's next? <ArrowRight size={17} />
+                  <button
+                    className="pixel-button"
+                    onClick={() => (currentLevel === 1 ? start(false, 2) : changeScreen("soon"))}
+                  >
+                    {currentLevel === 1 ? "Enter Mushroom Grove" : "What is next?"}{" "}
+                    <ArrowRight size={17} />
                   </button>
-                  <button className="text-button" onClick={() => start(false)}>
+                  <button className="text-button" onClick={() => start(false, currentLevel)}>
                     <RotateCcw size={14} /> Play this level again
                   </button>
                 </div>
@@ -767,7 +818,7 @@ export function BunnyGame() {
                     <br />
                     There are more little wonders on the way.
                   </p>
-                  <button className="pixel-button" onClick={() => start(false)}>
+                  <button className="pixel-button" onClick={() => start(false, currentLevel)}>
                     Back to the woods <ArrowRight size={16} />
                   </button>
                   <button className="text-button" onClick={() => changeScreen("title")}>
@@ -791,7 +842,9 @@ export function BunnyGame() {
                 : "No timers. No worries. Just one more hop."}
             </span>
             <span className="chapter-note">
-              {inGame ? "LEVEL 01 OF A GROWING WORLD" : "CHAPTER 01 · WHISPERING WOODS"}
+              {inGame
+                ? `LEVEL 0${currentLevel} OF A GROWING WORLD`
+                : "CHAPTER 01 · WHISPERING WOODS"}
             </span>
           </div>
         </section>

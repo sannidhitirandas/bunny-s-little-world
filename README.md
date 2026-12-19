@@ -49,3 +49,11 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+
+## Chapters
+
+- **Level 1 — Whispering Woods:** the original woodland route, key, bridge switch, critters, checkpoint, stars, and carrots.
+- **Level 2 — Enchanted Mushroom Grove:** unlocked after completing Level 1. Explore the moonlit grove, collect its key, and awaken two runestones in order to open the grove gate. Each level keeps its own best score.
+
+Level 2 keeps the same keyboard and touch controls, three-heart health, critter stomp/bounce, checkpoint respawn, pause, restart, mute, and fullscreen behavior.
