@@ -279,3 +279,11 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--forest); outlin
 .little-world:fullscreen .intro-line { padding-top:12px; padding-bottom:12px; }
 .little-world:fullscreen .below-game { margin-top:18px; }
 .little-world:fullscreen .site-footer { padding-bottom:12px; }
+
+/* Health hearts and critter encounters */
+.hud-health { display:flex; align-items:center; gap:3px; color:var(--pink-shadow); }
+.hud-health svg { stroke-width:2.5; }
+@media (max-width:600px) {
+  .hud-health { gap:1px; }
+  .hud-health svg { width:12px; height:12px; }
+}
