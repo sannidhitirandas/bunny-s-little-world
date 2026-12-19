@@ -12,4 +12,5 @@
 - [x] Add Level 2 collectibles and a moonlit mushroom-grove visual treatment.
 - [x] Unlock Level 2 after Level 1 completion and keep per-level best scores separate.
 - [x] Add Level 2 puzzle isolation and progression regression tests.
-- [ ] Run full CI (tests, lint, production build) and manually verify desktop/mobile playthrough before merging.
+- [x] Pass CI: full test suite, lint, and production build.
+- [ ] Manually verify desktop and mobile playthrough before merging.
