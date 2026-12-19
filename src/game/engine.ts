@@ -5,7 +5,16 @@ export const FIXED_STEP = 1 / 60;
 
 export type Rect = { x: number; y: number; w: number; h: number };
 export type Item = { x: number; y: number; kind: "star" | "carrot" | "key"; collected: boolean };
-export type Enemy = { x: number; y: number; w: number; h: number; vx: number; minX: number; maxX: number; alive: boolean };
+export type Enemy = {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  vx: number;
+  minX: number;
+  maxX: number;
+  alive: boolean;
+};
 export type Input = { left: boolean; right: boolean; jump: boolean };
 export type BunnyAnimation = "idle" | "walk" | "jump" | "fall" | "land";
 
@@ -151,9 +160,12 @@ export function step(g: GameState, input: Input, dt: number): string[] {
   for (const enemy of g.enemies) {
     if (!enemy.alive) continue;
     enemy.x += enemy.vx * dt;
-    if (enemy.x <= enemy.minX || enemy.x + enemy.w >= enemy.maxX) {
-      enemy.x = Math.max(enemy.minX, Math.min(enemy.maxX - enemy.w, enemy.x));
-      enemy.vx *= -1;
+    if (enemy.x <= enemy.minX) {
+      enemy.x = enemy.minX;
+      enemy.vx = Math.abs(enemy.vx);
+    } else if (enemy.x + enemy.w >= enemy.maxX) {
+      enemy.x = enemy.maxX - enemy.w;
+      enemy.vx = -Math.abs(enemy.vx);
     }
   }
   const sounds: string[] = [];
@@ -202,6 +214,8 @@ export function step(g: GameState, input: Input, dt: number): string[] {
   b.vy += 850 * dt;
   const impactSpeed = b.vy;
   b.y += b.vy * dt;
+  // Keep the swept foot position before ground resolution can cancel a fast fall.
+  const fallingBottom = b.y + b.h;
   b.grounded = false;
   for (const p of solids) {
     if (!overlaps(b, p)) continue;
@@ -222,14 +236,31 @@ export function step(g: GameState, input: Input, dt: number): string[] {
   }
 
   for (const enemy of g.enemies) {
-    if (!enemy.alive || !overlaps(b, enemy)) continue;
-    if (b.vy > 0 && oldBottom <= enemy.y + 9) {
+    if (!enemy.alive) continue;
+    const stomp =
+      impactSpeed > 0 &&
+      oldBottom <= enemy.y + 1 &&
+      fallingBottom >= enemy.y &&
+      b.x < enemy.x + enemy.w &&
+      b.x + b.w > enemy.x;
+    if (!stomp && !overlaps(b, enemy)) continue;
+    if (stomp) {
       enemy.alive = false;
       b.y = enemy.y - b.h;
       b.vy = -190;
       b.grounded = false;
+      b.landingTime = 0;
+      g.coyoteTime = 0;
+      g.jumpBuffer = 0;
       sounds.push("stomp");
-      g.particles.push({ x: enemy.x + enemy.w / 2, y: enemy.y, life: 0.55, kind: "stomp" });
+      for (let n = 0; n < 7; n++) {
+        g.particles.push({
+          x: enemy.x + enemy.w / 2 + (n - 3) * 4,
+          y: enemy.y - (n % 3) * 3,
+          life: 0.4 + n * 0.03,
+          kind: "stomp",
+        });
+      }
       tell("Boing! A perfect little hop!");
     } else if (g.invulnerable <= 0) {
       g.health = Math.max(0, g.health - 1);
@@ -237,8 +268,23 @@ export function step(g: GameState, input: Input, dt: number): string[] {
       b.vx = b.x + b.w / 2 < enemy.x + enemy.w / 2 ? -125 : 125;
       b.vy = -145;
       b.grounded = false;
+      b.landingTime = 0;
+      g.coyoteTime = 0;
+      g.jumpBuffer = 0;
       sounds.push("hurt");
-      tell(g.health > 0 ? "Ouch! Watch out for the woodland critters." : "Let's try that again from your waypoint!");
+      for (let n = 0; n < 5; n++) {
+        g.particles.push({
+          x: b.x + b.w / 2 + (n - 2) * 4,
+          y: b.y + 10 - (n % 2) * 4,
+          life: 0.3 + n * 0.04,
+          kind: "hurt",
+        });
+      }
+      tell(
+        g.health > 0
+          ? "Ouch! Watch out for the woodland critters."
+          : "Let's try that again from your waypoint!",
+      );
       if (g.health === 0) {
         respawn(g);
         sounds.push("fall");
@@ -263,7 +309,12 @@ export function step(g: GameState, input: Input, dt: number): string[] {
         tell("You found the woodland key! Now find the pink switch.");
       }
       for (let n = 0; n < 7; n++) {
-        g.particles.push({ x: item.x + (n - 3) * 3, y: item.y, life: 0.7 + n * 0.04, kind: item.kind });
+        g.particles.push({
+          x: item.x + (n - 3) * 3,
+          y: item.y,
+          life: 0.7 + n * 0.04,
+          kind: item.kind,
+        });
       }
     }
   }
@@ -278,7 +329,11 @@ export function step(g: GameState, input: Input, dt: number): string[] {
       g.won = true;
       sounds.push("win");
     } else {
-      tell(g.key ? "Wake up the bridge with the pink switch first." : "This door needs the woodland key. Look up in the treetops!");
+      tell(
+        g.key
+          ? "Wake up the bridge with the pink switch first."
+          : "This door needs the woodland key. Look up in the treetops!",
+      );
     }
   }
 

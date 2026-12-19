@@ -89,6 +89,118 @@ describe("Woodland movement and collisions", () => {
 });
 
 describe("Woodland puzzle and progress", () => {
+  it("keeps exactly two patrols clear of spawn and puzzle-critical objects", () => {
+    const g = createGame();
+    expect(g.enemies).toHaveLength(2);
+    for (const enemy of g.enemies) {
+      for (const x of [START.x, CHECKPOINT.x, SWITCH.x, EXIT.x]) {
+        expect(x < enemy.minX - 30 || x > enemy.maxX + 30).toBe(true);
+      }
+      advance(g, 600);
+      expect(enemy.x).toBeGreaterThanOrEqual(enemy.minX);
+      expect(enemy.x + enemy.w).toBeLessThanOrEqual(enemy.maxX);
+      enemy.x = enemy.minX;
+      enemy.vx = -Math.abs(enemy.vx);
+      step(g, idle, FIXED_STEP);
+      expect(enemy.vx).toBeGreaterThan(0);
+    }
+  });
+
+  it("detects a fast stomp even when ground resolution would stop the fall", () => {
+    const g = createGame();
+    const enemy = g.enemies[1]!;
+    g.bunny.x = enemy.x;
+    g.bunny.y = enemy.y - g.bunny.h - 2;
+    g.bunny.vy = 900;
+    g.bunny.grounded = false;
+    expect(step(g, idle, 1 / 30)).toContain("stomp");
+    expect(enemy.alive).toBe(false);
+    expect(g.bunny.y + g.bunny.h).toBe(enemy.y);
+    expect(g.health).toBe(3);
+    expect(g.bunny.animation).toBe("jump");
+    expect(g.particles.filter((p) => p.kind === "stomp").length).toBeGreaterThan(1);
+    const x = enemy.x;
+    advance(g, 20);
+    expect(enemy.x).toBe(x);
+    expect(g.health).toBe(3);
+  });
+
+  it("does not turn a low side collision into a stomp", () => {
+    const g = createGame();
+    const enemy = g.enemies[0]!;
+    g.bunny.x = enemy.x;
+    g.bunny.y = enemy.y - g.bunny.h + 6;
+    g.bunny.vy = 100;
+    g.bunny.grounded = false;
+    expect(step(g, idle, FIXED_STEP)).toContain("hurt");
+    expect(enemy.alive).toBe(true);
+    expect(g.health).toBe(2);
+    expect(g.particles.some((p) => p.kind === "hurt")).toBe(true);
+  });
+
+  it("cannot use coyote time to replace the stomp bounce with another jump", () => {
+    const g = createGame();
+    const enemy = g.enemies[0]!;
+    g.bunny.x = enemy.x;
+    g.bunny.y = enemy.y - g.bunny.h - 2;
+    g.bunny.vy = 220;
+    g.bunny.grounded = false;
+    step(g, idle, FIXED_STEP);
+    const bounce = g.bunny.vy;
+    expect(step(g, { ...idle, jump: true }, FIXED_STEP)).not.toContain("jump");
+    expect(g.bunny.vy).toBeGreaterThan(bounce);
+  });
+
+  it("blocks repeat damage until invulnerability ends", () => {
+    const g = createGame();
+    const enemy = g.enemies[0]!;
+    const collide = () => {
+      g.bunny.x = enemy.x;
+      g.bunny.y = 274;
+      g.bunny.vy = 0;
+      return step(g, idle, FIXED_STEP);
+    };
+    expect(collide()).toContain("hurt");
+    expect(g.invulnerable).toBeGreaterThan(1);
+    for (let frame = 0; frame < 60; frame++) {
+      expect(collide()).not.toContain("hurt");
+      expect(g.health).toBe(2);
+    }
+    g.bunny.x = START.x;
+    advance(g, 15);
+    expect(g.invulnerable).toBe(0);
+    expect(collide()).toContain("hurt");
+    expect(g.health).toBe(1);
+  });
+
+  it("restores hearts at the checkpoint after lethal damage without losing progress", () => {
+    const g = createGame();
+    g.checkpoint = true;
+    g.key = true;
+    g.bridge = true;
+    g.stars = 2;
+    g.carrots = 3;
+    g.items[0]!.collected = true;
+    g.enemies[0]!.alive = false;
+    g.health = 1;
+    const enemy = g.enemies[1]!;
+    g.bunny.x = enemy.x;
+    g.bunny.y = 274;
+    expect(step(g, idle, FIXED_STEP)).toEqual(expect.arrayContaining(["hurt", "fall"]));
+    expect(g.health).toBe(3);
+    expect(g.bunny.x).toBe(CHECKPOINT.x);
+    expect(g.bunny.y).toBe(CHECKPOINT.y);
+    expect(g.invulnerable).toBeGreaterThan(0);
+    expect(g.key && g.bridge && g.items[0]!.collected).toBe(true);
+    expect(g.stars).toBe(2);
+    expect(g.carrots).toBe(3);
+    expect(g.enemies[0]!.alive).toBe(false);
+    const fresh = createGame();
+    expect(fresh.health).toBe(3);
+    expect(fresh.invulnerable).toBe(0);
+    expect(fresh.enemies.every((e) => e.alive)).toBe(true);
+  });
+
   it("patrols woodland critters and reverses at their boundaries", () => {
     const g = createGame();
     const enemy = g.enemies[0]!;

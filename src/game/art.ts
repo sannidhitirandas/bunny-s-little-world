@@ -7,6 +7,7 @@ import {
   VIEW_H,
   VIEW_W,
   type BunnyAnimation,
+  type Enemy,
   type GameState,
 } from "./engine";
 
@@ -59,7 +60,8 @@ function tree(c: Ctx, x: number, y: number, s: number, color = C.green) {
     [-40, -80, 80, 24],
     [-33, -57, 66, 14],
   ];
-  for (const [dx = 0, dy = 0, w = 0, h = 0] of tiers) block(c, x + dx * s, y + dy * s, w * s, h * s, color);
+  for (const [dx = 0, dy = 0, w = 0, h = 0] of tiers)
+    block(c, x + dx * s, y + dy * s, w * s, h * s, color);
   if (color === C.green || color === C.leaf) {
     for (let i = 0; i < 13; i++) {
       const dx = ((i * 17) % 63) - 31;
@@ -72,7 +74,8 @@ function tree(c: Ctx, x: number, y: number, s: number, color = C.green) {
 
 function pine(c: Ctx, x: number, y: number, s: number, color: string) {
   block(c, x - 3 * s, y - 90 * s, 6 * s, 90 * s, C.bark);
-  for (let i = 0; i < 5; i++) block(c, x - (8 + i * 6) * s, y - (100 - i * 17) * s, (16 + i * 12) * s, 20 * s, color);
+  for (let i = 0; i < 5; i++)
+    block(c, x - (8 + i * 6) * s, y - (100 - i * 17) * s, (16 + i * 12) * s, 20 * s, color);
 }
 
 function flower(c: Ctx, x: number, y: number, pink: boolean, sway = 0) {
@@ -238,12 +241,35 @@ function shadow(c: Ctx, g: GameState) {
   let floor = Number.POSITIVE_INFINITY;
   const solids = g.bridge ? [...PLATFORMS, BRIDGE] : PLATFORMS;
   for (const p of solids) {
-    if (b.x + b.w / 2 >= p.x && b.x + b.w / 2 <= p.x + p.w && p.y >= b.y + b.h - 1) floor = Math.min(floor, p.y);
+    if (b.x + b.w / 2 >= p.x && b.x + b.w / 2 <= p.x + p.w && p.y >= b.y + b.h - 1)
+      floor = Math.min(floor, p.y);
   }
   if (!Number.isFinite(floor)) return;
   const distance = Math.max(0, floor - (b.y + b.h));
   const width = Math.max(8, 22 - Math.floor(distance / 8));
   block(c, b.x + 10 - width / 2, floor + 2, width, 2, C.shade);
+}
+
+function critter(c: Ctx, enemy: Enemy, t: number, lavender: boolean) {
+  const stride = Math.floor(t * 6) % 2;
+  const body = lavender ? C.lavender : C.pink;
+  c.save();
+  c.translate(Math.round(enemy.x + enemy.w / 2), Math.round(enemy.y));
+  c.scale(enemy.vx < 0 ? -1 : 1, 1);
+  // Rounded woodland puff with leaf ears, a forward-facing eye, and tiny feet.
+  block(c, -7, 3, 14, 12, C.outline);
+  block(c, -10, 7, 20, 9, C.outline);
+  block(c, -6, 4, 12, 11, body);
+  block(c, -9, 8, 18, 7, body);
+  block(c, -5, 0, 4, 4, C.green);
+  block(c, -2, 1, 4, 3, C.light);
+  block(c, -5, 6, 5, 2, C.cream);
+  block(c, 4, 7, 2, 3, C.dark);
+  block(c, 7, 11, 3, 2, C.rose);
+  block(c, 1, 11, 3, 2, C.cream);
+  block(c, -7 + stride, 16, 5, 2, C.dark);
+  block(c, 3 - stride, 16, 5, 2, C.dark);
+  c.restore();
 }
 
 export function render(c: Ctx, g: GameState, title = false) {
@@ -252,10 +278,17 @@ export function render(c: Ctx, g: GameState, title = false) {
   const cam = title ? 0 : g.camera;
   const t = g.time;
 
-  for (let i = 0; i < 7; i++) cloud(c, (((i * 137 - cam * 0.12 + t * 1.5) % 850) + 850) % 850 - 70, 32 + (i % 3) * 18, 0.8 + (i % 2) * 0.4);
+  for (let i = 0; i < 7; i++)
+    cloud(
+      c,
+      ((((i * 137 - cam * 0.12 + t * 1.5) % 850) + 850) % 850) - 70,
+      32 + (i % 3) * 18,
+      0.8 + (i % 2) * 0.4,
+    );
   for (let i = -1; i < 17; i++) pine(c, i * 76 - cam * 0.2, 259, 1.7 + (i % 3) * 0.2, C.far);
   block(c, 0, 266, VIEW_W, 94, C.mist);
-  for (let i = -1; i < 15; i++) tree(c, i * 115 - cam * 0.45, 292, 1.15 + (Math.abs(i) % 3) * 0.3, C.leaf);
+  for (let i = -1; i < 15; i++)
+    tree(c, i * 115 - cam * 0.45, 292, 1.15 + (Math.abs(i) % 3) * 0.3, C.leaf);
 
   c.save();
   c.translate(-Math.round(cam), 0);
@@ -271,7 +304,8 @@ export function render(c: Ctx, g: GameState, title = false) {
     mushroom(c, 550, 300, 1.2);
     bush(c, 85, 300, 1.5);
     bush(c, 596, 300, 1.6);
-    for (let i = 0; i < 20; i++) flower(c, 20 + i * 31, 300, i % 3 !== 0, Math.round(Math.sin(t * 1.4 + i) * 0.6));
+    for (let i = 0; i < 20; i++)
+      flower(c, 20 + i * 31, 300, i % 3 !== 0, Math.round(Math.sin(t * 1.4 + i) * 0.6));
     itemArt(c, 530, 250 + Math.sin(t) * 3, "star");
     block(c, 475, 284, 6, 3, C.pink);
   } else {
@@ -317,19 +351,27 @@ export function render(c: Ctx, g: GameState, title = false) {
       c.fillText(label, x + 2, 277);
     }
 
-    for (const i of g.items) if (!i.collected) itemArt(c, i.x, i.y + Math.sin(t * 3 + i.x) * 2, i.kind);
-    for (const enemy of g.enemies) {
+    for (const i of g.items)
+      if (!i.collected) itemArt(c, i.x, i.y + Math.sin(t * 3 + i.x) * 2, i.kind);
+    for (const [index, enemy] of g.enemies.entries()) {
       if (!enemy.alive) continue;
-      const bob = Math.floor(t * 5) % 2;
-      block(c, enemy.x + 2, enemy.y + 5 + bob, enemy.w - 4, enemy.h - 5, C.rose);
-      block(c, enemy.x, enemy.y + 8 + bob, enemy.w, enemy.h - 8, C.pink);
-      block(c, enemy.x + 4, enemy.y + 2 + bob, 5, 5, C.cream);
-      block(c, enemy.x + 14, enemy.y + 2 + bob, 5, 5, C.cream);
-      block(c, enemy.x + 6, enemy.y + 4 + bob, 2, 2, C.dark);
-      block(c, enemy.x + 16, enemy.y + 4 + bob, 2, 2, C.dark);
-      block(c, enemy.x + 9, enemy.y + 11 + bob, 4, 2, C.rose);
+      critter(c, enemy, t, index === 1);
     }
-    for (const p of g.particles) block(c, p.x, p.y, 2, 2, p.kind === "carrot" ? C.orange : p.kind === "stomp" ? C.pink : C.yellow);
+    for (const p of g.particles)
+      block(
+        c,
+        p.x,
+        p.y,
+        2,
+        2,
+        p.kind === "carrot"
+          ? C.orange
+          : p.kind === "hurt"
+            ? C.rose
+            : p.kind === "stomp"
+              ? C.pink
+              : C.yellow,
+      );
     const b = g.bunny;
     shadow(c, g);
     const frame = Math.floor(b.animationTime * (b.animation === "walk" ? 10 : 3)) % 4;

@@ -36,11 +36,25 @@ import {
 
 type Screen = "title" | "playing" | "paused" | "complete" | "soon";
 const emptyInput = (): Input => ({ left: false, right: false, jump: false });
-const emptyHud = { stars: 0, carrots: 0, key: false, bridge: false, checkpoint: false, health: 3, message: "", time: 0 };
+const emptyHud = {
+  stars: 0,
+  carrots: 0,
+  key: false,
+  bridge: false,
+  checkpoint: false,
+  health: 3,
+  message: "",
+  time: 0,
+};
 
 function BunnyMark({ large = false }: { large?: boolean }) {
   return (
-    <svg className={large ? "bunny-mark large" : "bunny-mark"} viewBox="0 0 32 32" shapeRendering="crispEdges" aria-hidden="true">
+    <svg
+      className={large ? "bunny-mark large" : "bunny-mark"}
+      viewBox="0 0 32 32"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+    >
       <path className="bunny-body" d="M8 2h5v13H8zm11 0h5v13h-5zM6 13h20v14H6zM4 17h24v8H4z" />
       <path className="bunny-pink" d="M10 4h2v9h-2zm11 0h2v9h-2zM7 22h5v2H7zm13 0h5v2h-5z" />
       <path className="bunny-face" d="M10 18h2v3h-2zm10 0h2v3h-2zm-5 4h2v2h-2z" />
@@ -60,9 +74,18 @@ function CarrotIcon() {
 function ControlsHelp() {
   return (
     <div className="controls-help">
-      <span><kbd>←</kbd><kbd>→</kbd> <span>or</span> <kbd>A</kbd><kbd>D</kbd> <b>Move</b></span>
-      <span><kbd>SPACE</kbd> <span>or</span> <kbd>↑</kbd><kbd>W</kbd> <b>Jump</b></span>
-      <span><kbd>ESC</kbd> <b>Pause</b></span>
+      <span>
+        <kbd>←</kbd>
+        <kbd>→</kbd> <span>or</span> <kbd>A</kbd>
+        <kbd>D</kbd> <b>Move</b>
+      </span>
+      <span>
+        <kbd>SPACE</kbd> <span>or</span> <kbd>↑</kbd>
+        <kbd>W</kbd> <b>Jump</b>
+      </span>
+      <span>
+        <kbd>ESC</kbd> <b>Pause</b>
+      </span>
     </div>
   );
 }
@@ -94,12 +117,15 @@ export function BunnyGame() {
     gain.gain.setTargetAtTime(muteRef.current ? 0 : level, audio.currentTime, 0.18);
   }, []);
 
-  const changeScreen = useCallback((value: Screen) => {
-    screenRef.current = value;
-    inputRef.current = emptyInput();
-    setScreen(value);
-    setAmbience(value === "playing" ? 0.045 : 0.018);
-  }, [setAmbience]);
+  const changeScreen = useCallback(
+    (value: Screen) => {
+      screenRef.current = value;
+      inputRef.current = emptyInput();
+      setScreen(value);
+      setAmbience(value === "playing" ? 0.045 : 0.018);
+    },
+    [setAmbience],
+  );
 
   const sound = useCallback((kind: string) => {
     if (muteRef.current) return;
@@ -159,7 +185,8 @@ export function BunnyGame() {
         });
         ambienceRef.current = pad;
       }
-      void audio.resume()
+      void audio
+        .resume()
         .then(() => setAmbience(screenRef.current === "playing" ? 0.045 : 0.018))
         .catch(() => undefined);
     } catch {
@@ -179,7 +206,8 @@ export function BunnyGame() {
   }, []);
 
   useEffect(() => {
-    const syncFullscreen = () => setIsFullscreen(document.fullscreenElement === fullscreenRef.current);
+    const syncFullscreen = () =>
+      setIsFullscreen(document.fullscreenElement === fullscreenRef.current);
     document.addEventListener("fullscreenchange", syncFullscreen);
     return () => document.removeEventListener("fullscreenchange", syncFullscreen);
   }, []);
@@ -237,7 +265,11 @@ export function BunnyGame() {
           for (const event of step(game, inputRef.current, FIXED_STEP)) sound(event);
           accumulator -= FIXED_STEP;
           if (game.won) {
-            const nextBest = updateBest(bestRef.current, { time: game.time, stars: game.stars, carrots: game.carrots });
+            const nextBest = updateBest(bestRef.current, {
+              time: game.time,
+              stars: game.stars,
+              carrots: game.carrots,
+            });
             bestRef.current = nextBest;
             setBest(nextBest);
             writeBest(getBrowserStorage(), nextBest);
@@ -271,6 +303,12 @@ export function BunnyGame() {
         canvas.setAttribute("data-checkpoint", String(game.checkpoint));
         canvas.setAttribute("data-bridge", String(game.bridge));
         canvas.setAttribute("data-key", String(game.key));
+        canvas.setAttribute("data-health", String(game.health));
+        canvas.setAttribute("data-invulnerable", String(game.invulnerable > 0));
+        canvas.setAttribute(
+          "data-critters",
+          String(game.enemies.filter((enemy) => enemy.alive).length),
+        );
       }
       frame = requestAnimationFrame(tick);
     };
@@ -336,12 +374,14 @@ export function BunnyGame() {
       if (!a || !b) return;
       const distance = Math.hypot(a.x - b.x, a.y - b.y);
       if (pinchDistance && distance > 0) {
-        wheel(new WheelEvent("wheel", {
-          deltaY: -Math.log(distance / pinchDistance) / 0.0015,
-          clientX: (a.x + b.x) / 2,
-          clientY: (a.y + b.y) / 2,
-          cancelable: true,
-        }));
+        wheel(
+          new WheelEvent("wheel", {
+            deltaY: -Math.log(distance / pinchDistance) / 0.0015,
+            clientX: (a.x + b.x) / 2,
+            clientY: (a.y + b.y) / 2,
+            cancelable: true,
+          }),
+        );
       }
       pinchDistance = distance;
     };
@@ -392,9 +432,15 @@ export function BunnyGame() {
         event.currentTarget.setPointerCapture(event.pointerId);
         inputRef.current[action] = true;
       }}
-      onPointerUp={() => { inputRef.current[action] = false; }}
-      onPointerCancel={() => { inputRef.current[action] = false; }}
-      onLostPointerCapture={() => { inputRef.current[action] = false; }}
+      onPointerUp={() => {
+        inputRef.current[action] = false;
+      }}
+      onPointerCancel={() => {
+        inputRef.current[action] = false;
+      }}
+      onLostPointerCapture={() => {
+        inputRef.current[action] = false;
+      }}
       onContextMenu={(event) => event.preventDefault()}
     >
       {icon}
@@ -417,39 +463,74 @@ export function BunnyGame() {
     <div ref={fullscreenRef} className={`little-world screen-${screen}`}>
       <header className="site-header">
         <a href="/" className="brand" aria-label="Bunny's Little World home">
-          <span className="brand-icon"><BunnyMark /></span>
-          <span>BUNNY'S LITTLE WORLD<span className="brand-subtitle">a pocket-sized adventure</span></span>
+          <span className="brand-icon">
+            <BunnyMark />
+          </span>
+          <span>
+            BUNNY'S LITTLE WORLD<span className="brand-subtitle">a pocket-sized adventure</span>
+          </span>
         </a>
-        <div className="header-note"><span className="little-dot" /> A little world. A lot of heart.</div>
+        <div className="header-note">
+          <span className="little-dot" /> A little world. A lot of heart.
+        </div>
       </header>
 
       <main className="game-main">
-        <div className="intro-line"><span className="intro-spark">✦</span> Leave the busy world behind for a little while. <span className="intro-spark">✦</span></div>
+        <div className="intro-line">
+          <span className="intro-spark">✦</span> Leave the busy world behind for a little while.{" "}
+          <span className="intro-spark">✦</span>
+        </div>
         <section className="game-shell" aria-label="Bunny's Little World game">
           <div className="game-toolbar">
             <div className="level-label">
               <span className="flower-symbol">✿</span>
-              {inGame ? <><span>01</span><span className="toolbar-divider" /> Whispering Woods</> : <>A LITTLE PLACE TO PLAY</>}
+              {inGame ? (
+                <>
+                  <span>01</span>
+                  <span className="toolbar-divider" /> Whispering Woods
+                </>
+              ) : (
+                <>A LITTLE PLACE TO PLAY</>
+              )}
             </div>
             <div className="toolbar-actions">
               <span className="sound-label">{muted ? "Sound off" : "Sound on"}</span>
-              <button className="icon-button" onClick={toggleMute} aria-label={muted ? "Unmute sound" : "Mute sound"} title={muted ? "Unmute sound" : "Mute sound"}>
+              <button
+                className="icon-button"
+                onClick={toggleMute}
+                aria-label={muted ? "Unmute sound" : "Mute sound"}
+                title={muted ? "Unmute sound" : "Mute sound"}
+              >
                 {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
               </button>
-              {inGame && <>
-                <button className="icon-button" onClick={() => void toggleFullscreen()} aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"} title={isFullscreen ? "Exit fullscreen (Esc)" : "Play fullscreen"}>
-                  {isFullscreen ? <Minimize size={17} /> : <Maximize size={17} />}
-                </button>
-                <button className="icon-button" onClick={() => start(false)} aria-label="Restart level" title="Restart level"><RotateCcw size={17} /></button>
-                <button
-                  className="icon-button"
-                  onClick={() => changeScreen(screen === "paused" ? "playing" : "paused")}
-                  aria-label={screen === "paused" ? "Resume game" : "Pause game"}
-                  disabled={screen === "complete" || screen === "soon"}
-                >
-                  {screen === "paused" ? <Play size={17} /> : <Pause size={17} />}
-                </button>
-              </>}
+              {inGame && (
+                <>
+                  <button
+                    className="icon-button"
+                    onClick={() => void toggleFullscreen()}
+                    aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+                    title={isFullscreen ? "Exit fullscreen (Esc)" : "Play fullscreen"}
+                  >
+                    {isFullscreen ? <Minimize size={17} /> : <Maximize size={17} />}
+                  </button>
+                  <button
+                    className="icon-button"
+                    onClick={() => start(false)}
+                    aria-label="Restart level"
+                    title="Restart level"
+                  >
+                    <RotateCcw size={17} />
+                  </button>
+                  <button
+                    className="icon-button"
+                    onClick={() => changeScreen(screen === "paused" ? "playing" : "paused")}
+                    aria-label={screen === "paused" ? "Resume game" : "Pause game"}
+                    disabled={screen === "complete" || screen === "soon"}
+                  >
+                    {screen === "paused" ? <Play size={17} /> : <Pause size={17} />}
+                  </button>
+                </>
+              )}
             </div>
           </div>
 
@@ -462,115 +543,331 @@ export function BunnyGame() {
               className="game-canvas"
             />
 
-            {screen === "title" && <div className="title-content">
-              <div className="adventure-badge"><Sparkles size={13} /> A COZY PIXEL ADVENTURE</div>
-              <h1>Bunny's<br /><span>Little World</span></h1>
-              <p>A little bunny. A big, beautiful world.<br />Find your way home, one hop at a time.</p>
-              <button className="pixel-button play-button" disabled={!ready} onClick={() => start(true)}>
-                <Play size={18} fill="currentColor" /> Let's play <ChevronRight size={18} />
-              </button>
-              {hasBest ? <div className="title-best" aria-label="Your best adventure">
-                <Trophy size={13} /><span>BEST</span><b>{formatTime(best.time)}</b>
-                <span className="best-divider" />
-                <Star size={12} fill="currentColor" /><b>{best.stars}/3</b><CarrotIcon /><b>{best.carrots}/5</b>
-              </div> : <span className="title-caption">Small paws. Wonderful possibilities.</span>}
-            </div>}
-
-            {inGame && <>
-              <div className="hud" aria-label="Level progress">
-                <span className="hud-health" aria-label={`${hud.health} hearts remaining`}>{[0, 1, 2].map((heart) => <Heart key={heart} size={15} fill={heart < hud.health ? "currentColor" : "none"} />)}</span>
-                <span className="hud-separator" />
-                <span className="hud-item star-count"><Star size={17} fill="currentColor" /><b>{hud.stars}</b><span>/ 3</span></span>
-                <span className="hud-separator" />
-                <span className="hud-item"><CarrotIcon /><b>{hud.carrots}</b><span>/ 5</span></span>
-                <span className="hud-separator" />
-                <span className={`hud-item key-status ${hud.key ? "is-done" : ""}`}><KeyRound size={18} /><span>{hud.key ? "Key found" : "Find the key"}</span></span>
-              </div>
-              <div className="run-time"><Clock3 size={13} /><span>{formatTime(hud.time)}</span></div>
-              <div className={`bridge-status ${hud.bridge ? "is-done" : ""}`}>
-                {hud.bridge ? <Check size={14} /> : <span className="little-dot" />}{hud.bridge ? "Bridge awake" : "Bridge asleep"}
-              </div>
-              {hud.checkpoint && <div className="checkpoint-status"><Flag size={12} /> Waypoint saved</div>}
-              {!tutorial && screen === "playing" && hud.message && <div className="game-message" role="status"><BunnyMark /><span>{hud.message}</span></div>}
-
-            </>}
-
-            {tutorial && screen === "playing" && <div className="modal-veil">
-              <div className="pixel-panel tutorial-panel" role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
-                <span className="panel-eyebrow">WELCOME, LITTLE EXPLORER</span>
-                <BunnyMark large />
-                <h2 id="tutorial-title">A hop away from home</h2>
-                <p>The woodland gate is locked.<br />A little curiosity will lead you through.</p>
-                <div className="tutorial-steps">
-                  <span><KeyRound /> Find the key in the treetops</span>
-                  <span><Leaf /> Step on the pink bridge switch</span>
-                  <span><Heart /> Follow the path to the woodland gate</span>
-                  <span><Heart /> Hop on critters from above; avoid their sides!</span>
+            {screen === "title" && (
+              <div className="title-content">
+                <div className="adventure-badge">
+                  <Sparkles size={13} /> A COZY PIXEL ADVENTURE
                 </div>
-                <button className="pixel-button" onClick={closeTutorial}>Off we hop! <ArrowRight size={17} /></button>
-                <small>Stars & carrots are little bonus treasures.</small>
+                <h1>
+                  Bunny's
+                  <br />
+                  <span>Little World</span>
+                </h1>
+                <p>
+                  A little bunny. A big, beautiful world.
+                  <br />
+                  Find your way home, one hop at a time.
+                </p>
+                <button
+                  className="pixel-button play-button"
+                  disabled={!ready}
+                  onClick={() => start(true)}
+                >
+                  <Play size={18} fill="currentColor" /> Let's play <ChevronRight size={18} />
+                </button>
+                {hasBest ? (
+                  <div className="title-best" aria-label="Your best adventure">
+                    <Trophy size={13} />
+                    <span>BEST</span>
+                    <b>{formatTime(best.time)}</b>
+                    <span className="best-divider" />
+                    <Star size={12} fill="currentColor" />
+                    <b>{best.stars}/3</b>
+                    <CarrotIcon />
+                    <b>{best.carrots}/5</b>
+                  </div>
+                ) : (
+                  <span className="title-caption">Small paws. Wonderful possibilities.</span>
+                )}
               </div>
-            </div>}
+            )}
 
-            {screen === "paused" && <div className="modal-veil">
-              <div className="pixel-panel" role="dialog" aria-modal="true" aria-labelledby="pause-title">
-                <span className="panel-eyebrow">TAKE YOUR TIME</span>
-                <span className="pause-flower">✿</span>
-                <h2 id="pause-title">A little breather</h2>
-                <p>The forest will be right here.<br />This journey: {formatTime(hud.time)}</p>
-                <button className="pixel-button" onClick={() => changeScreen("playing")}><Play size={16} /> Keep exploring</button>
-                <button className="text-button" onClick={() => { tutorialRef.current = false; setTutorial(false); changeScreen("title"); fitView(); }}>Back to the title</button>
-              </div>
-            </div>}
+            {inGame && (
+              <>
+                <div className="hud" aria-label="Level progress">
+                  <span className="hud-health" aria-label={`${hud.health} hearts remaining`}>
+                    {[0, 1, 2].map((heart) => (
+                      <Heart
+                        key={heart}
+                        size={15}
+                        fill={heart < hud.health ? "currentColor" : "none"}
+                      />
+                    ))}
+                  </span>
+                  <span className="hud-separator" />
+                  <span className="hud-item star-count">
+                    <Star size={17} fill="currentColor" />
+                    <b>{hud.stars}</b>
+                    <span>/ 3</span>
+                  </span>
+                  <span className="hud-separator" />
+                  <span className="hud-item">
+                    <CarrotIcon />
+                    <b>{hud.carrots}</b>
+                    <span>/ 5</span>
+                  </span>
+                  <span className="hud-separator" />
+                  <span className={`hud-item key-status ${hud.key ? "is-done" : ""}`}>
+                    <KeyRound size={18} />
+                    <span>{hud.key ? "Key found" : "Find the key"}</span>
+                  </span>
+                </div>
+                <div className="run-time">
+                  <Clock3 size={13} />
+                  <span>{formatTime(hud.time)}</span>
+                </div>
+                <div className={`bridge-status ${hud.bridge ? "is-done" : ""}`}>
+                  {hud.bridge ? <Check size={14} /> : <span className="little-dot" />}
+                  {hud.bridge ? "Bridge awake" : "Bridge asleep"}
+                </div>
+                {hud.checkpoint && (
+                  <div className="checkpoint-status">
+                    <Flag size={12} /> Waypoint saved
+                  </div>
+                )}
+                {!tutorial && screen === "playing" && hud.message && (
+                  <div className="game-message" role="status">
+                    <BunnyMark />
+                    <span>{hud.message}</span>
+                  </div>
+                )}
+              </>
+            )}
 
-            {screen === "complete" && <div className="modal-veil">
-              <div className="pixel-panel completion-panel" role="dialog" aria-modal="true" aria-labelledby="complete-title">
-                <span className="panel-eyebrow">WHISPERING WOODS · COMPLETE</span>
-                <div className="victory-bunny"><span>✦</span><BunnyMark large /><span>✦</span></div>
-                <h2 id="complete-title">Home, sweet burrow!</h2>
-                <p>A brave little hop. A lovely little adventure.<br />You made the forest a little brighter.</p>
-                <div className="completion-time"><Clock3 size={15} /><span>This journey</span><b>{formatTime(hud.time)}</b></div>
-                <div className="completion-treasures"><span><Star fill="currentColor" /> {hud.stars} / 3 stars</span><span><CarrotIcon /> {hud.carrots} / 5 carrots</span></div>
-                <div className="personal-best"><Trophy size={13} /> Personal best: {formatTime(best.time)}</div>
-                <button className="pixel-button" onClick={() => changeScreen("soon")}>What's next? <ArrowRight size={17} /></button>
-                <button className="text-button" onClick={() => start(false)}><RotateCcw size={14} /> Play this level again</button>
+            {tutorial && screen === "playing" && (
+              <div className="modal-veil">
+                <div
+                  className="pixel-panel tutorial-panel"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="tutorial-title"
+                >
+                  <span className="panel-eyebrow">WELCOME, LITTLE EXPLORER</span>
+                  <BunnyMark large />
+                  <h2 id="tutorial-title">A hop away from home</h2>
+                  <p>
+                    The woodland gate is locked.
+                    <br />A little curiosity will lead you through.
+                  </p>
+                  <div className="tutorial-steps">
+                    <span>
+                      <KeyRound /> Find the key in the treetops
+                    </span>
+                    <span>
+                      <Leaf /> Step on the pink bridge switch
+                    </span>
+                    <span>
+                      <Heart /> Follow the path to the woodland gate
+                    </span>
+                    <span>
+                      <ArrowUp /> Stomp critters from above to bounce; avoid their sides!
+                    </span>
+                  </div>
+                  <button className="pixel-button" onClick={closeTutorial}>
+                    Off we hop! <ArrowRight size={17} />
+                  </button>
+                  <small>Three hearts. Your waypoint keeps treasures safe after a tumble.</small>
+                </div>
               </div>
-            </div>}
+            )}
 
-            {screen === "soon" && <div className="modal-veil">
-              <div className="pixel-panel" role="dialog" aria-modal="true" aria-labelledby="soon-title">
-                <span className="panel-eyebrow">THE NEXT CHAPTER</span>
-                <span className="pause-flower">✧</span>
-                <h2 id="soon-title">A world still growing</h2>
-                <p>Moonflower Meadow is coming soon.<br />There are more little wonders on the way.</p>
-                <button className="pixel-button" onClick={() => start(false)}>Back to the woods <ArrowRight size={16} /></button>
-                <button className="text-button" onClick={() => changeScreen("title")}>Return to title</button>
+            {screen === "paused" && (
+              <div className="modal-veil">
+                <div
+                  className="pixel-panel"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="pause-title"
+                >
+                  <span className="panel-eyebrow">TAKE YOUR TIME</span>
+                  <span className="pause-flower">✿</span>
+                  <h2 id="pause-title">A little breather</h2>
+                  <p>
+                    The forest will be right here.
+                    <br />
+                    This journey: {formatTime(hud.time)}
+                  </p>
+                  <button className="pixel-button" onClick={() => changeScreen("playing")}>
+                    <Play size={16} /> Keep exploring
+                  </button>
+                  <button
+                    className="text-button"
+                    onClick={() => {
+                      tutorialRef.current = false;
+                      setTutorial(false);
+                      changeScreen("title");
+                      fitView();
+                    }}
+                  >
+                    Back to the title
+                  </button>
+                </div>
               </div>
-            </div>}
-            {screen === "title" && <div className="scene-corner-note"><Heart size={12} /> Made for your happy place</div>}
+            )}
+
+            {screen === "complete" && (
+              <div className="modal-veil">
+                <div
+                  className="pixel-panel completion-panel"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="complete-title"
+                >
+                  <span className="panel-eyebrow">WHISPERING WOODS · COMPLETE</span>
+                  <div className="victory-bunny">
+                    <span>✦</span>
+                    <BunnyMark large />
+                    <span>✦</span>
+                  </div>
+                  <h2 id="complete-title">Home, sweet burrow!</h2>
+                  <p>
+                    A brave little hop. A lovely little adventure.
+                    <br />
+                    You made the forest a little brighter.
+                  </p>
+                  <div className="completion-time">
+                    <Clock3 size={15} />
+                    <span>This journey</span>
+                    <b>{formatTime(hud.time)}</b>
+                  </div>
+                  <div className="completion-treasures">
+                    <span>
+                      <Star fill="currentColor" /> {hud.stars} / 3 stars
+                    </span>
+                    <span>
+                      <CarrotIcon /> {hud.carrots} / 5 carrots
+                    </span>
+                  </div>
+                  <div className="personal-best">
+                    <Trophy size={13} /> Personal best: {formatTime(best.time)}
+                  </div>
+                  <button className="pixel-button" onClick={() => changeScreen("soon")}>
+                    What's next? <ArrowRight size={17} />
+                  </button>
+                  <button className="text-button" onClick={() => start(false)}>
+                    <RotateCcw size={14} /> Play this level again
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {screen === "soon" && (
+              <div className="modal-veil">
+                <div
+                  className="pixel-panel"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="soon-title"
+                >
+                  <span className="panel-eyebrow">THE NEXT CHAPTER</span>
+                  <span className="pause-flower">✧</span>
+                  <h2 id="soon-title">A world still growing</h2>
+                  <p>
+                    Moonflower Meadow is coming soon.
+                    <br />
+                    There are more little wonders on the way.
+                  </p>
+                  <button className="pixel-button" onClick={() => start(false)}>
+                    Back to the woods <ArrowRight size={16} />
+                  </button>
+                  <button className="text-button" onClick={() => changeScreen("title")}>
+                    Return to title
+                  </button>
+                </div>
+              </div>
+            )}
+            {screen === "title" && (
+              <div className="scene-corner-note">
+                <Heart size={12} /> Made for your happy place
+              </div>
+            )}
           </div>
 
           <div className="game-bottom-bar">
-            <span className="bottom-note"><span className="little-dot" />{inGame ? "Explore. Be curious. Find your way home." : "No timers. No worries. Just one more hop."}</span>
-            <span className="chapter-note">{inGame ? "LEVEL 01 OF A GROWING WORLD" : "CHAPTER 01 · WHISPERING WOODS"}</span>
+            <span className="bottom-note">
+              <span className="little-dot" />
+              {inGame
+                ? "Explore. Be curious. Find your way home."
+                : "No timers. No worries. Just one more hop."}
+            </span>
+            <span className="chapter-note">
+              {inGame ? "LEVEL 01 OF A GROWING WORLD" : "CHAPTER 01 · WHISPERING WOODS"}
+            </span>
           </div>
         </section>
 
-        {screen === "playing" && !tutorial && <div className="touch-controls" aria-label="Touch controls">
-          <div>{touchButton("Move left", "left", <ArrowLeft />)}{touchButton("Move right", "right", <ArrowRight />)}</div>
-          {touchButton("Jump", "jump", <><ArrowUp /><span>HOP</span></>)}
-        </div>}
+        {screen === "playing" && !tutorial && (
+          <div className="touch-controls" aria-label="Touch controls">
+            <div>
+              {touchButton("Move left", "left", <ArrowLeft />)}
+              {touchButton("Move right", "right", <ArrowRight />)}
+            </div>
+            {touchButton(
+              "Jump",
+              "jump",
+              <>
+                <ArrowUp />
+                <span>HOP</span>
+              </>,
+            )}
+          </div>
+        )}
 
         <section className="below-game">
-          <div className="controls-heading"><span>EVERY ADVENTURE STARTS WITH A LITTLE HOP</span><button onClick={showHelp} aria-label="Show controls and tutorial"><HelpCircle size={15} /> How to play</button></div>
+          <div className="controls-heading">
+            <span>EVERY ADVENTURE STARTS WITH A LITTLE HOP</span>
+            <button onClick={showHelp} aria-label="Show controls and tutorial">
+              <HelpCircle size={15} /> How to play
+            </button>
+          </div>
           <ControlsHelp />
           <div className="feature-row">
-            <div className="feature"><span className="feature-icon treasure-icon"><Star size={22} /></span><div><h3>A few little treasures</h3><p>Collect stars and crunchy carrots.<br />Every discovery is a small delight.</p></div></div>
-            <div className="feature"><span className="feature-icon puzzle-icon"><KeyRound size={22} /></span><div><h3>A touch of curiosity</h3><p>A hidden key. A sleepy bridge.<br />A path waiting to be found.</p></div></div>
-            <div className="feature"><span className="feature-icon cozy-icon"><Leaf size={22} /></span><div><h3>At your own pace</h3><p>Take a breath and wander a little.<br />This world is in no hurry.</p></div></div>
+            <div className="feature">
+              <span className="feature-icon treasure-icon">
+                <Star size={22} />
+              </span>
+              <div>
+                <h3>A few little treasures</h3>
+                <p>
+                  Collect stars and crunchy carrots.
+                  <br />
+                  Every discovery is a small delight.
+                </p>
+              </div>
+            </div>
+            <div className="feature">
+              <span className="feature-icon puzzle-icon">
+                <KeyRound size={22} />
+              </span>
+              <div>
+                <h3>A touch of curiosity</h3>
+                <p>
+                  A hidden key. A sleepy bridge.
+                  <br />A path waiting to be found.
+                </p>
+              </div>
+            </div>
+            <div className="feature">
+              <span className="feature-icon cozy-icon">
+                <Leaf size={22} />
+              </span>
+              <div>
+                <h3>At your own pace</h3>
+                <p>
+                  Take a breath and wander a little.
+                  <br />
+                  This world is in no hurry.
+                </p>
+              </div>
+            </div>
           </div>
         </section>
-        <footer className="site-footer"><span>Handcrafted pixels. Heartfelt little adventures.</span><span><Heart size={12} /> A little joy, just for you.</span></footer>
+        <footer className="site-footer">
+          <span>Handcrafted pixels. Heartfelt little adventures.</span>
+          <span>
+            <Heart size={12} /> A little joy, just for you.
+          </span>
+        </footer>
       </main>
     </div>
   );
