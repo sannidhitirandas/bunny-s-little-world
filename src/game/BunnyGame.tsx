@@ -36,7 +36,7 @@ import {
 
 type Screen = "title" | "playing" | "paused" | "complete" | "soon";
 const emptyInput = (): Input => ({ left: false, right: false, jump: false });
-const emptyHud = { stars: 0, carrots: 0, key: false, bridge: false, checkpoint: false, message: "", time: 0 };
+const emptyHud = { stars: 0, carrots: 0, key: false, bridge: false, checkpoint: false, health: 3, message: "", time: 0 };
 
 function BunnyMark({ large = false }: { large?: boolean }) {
   return (
@@ -116,6 +116,8 @@ export function BunnyGame() {
         switch: [330, 440, 550, 660],
         win: [523, 659, 784, 1047, 784, 1047],
         fall: [300, 240],
+        stomp: [260, 520, 780],
+        hurt: [190, 150],
       };
       (notes[kind] ?? [440]).forEach((frequency, i) => {
         const oscillator = audio.createOscillator();
@@ -258,6 +260,7 @@ export function BunnyGame() {
           key: game.key,
           bridge: game.bridge,
           checkpoint: game.checkpoint,
+          health: game.health,
           message: game.time < game.messageUntil ? game.message : "",
           time: game.time,
         });
@@ -475,6 +478,8 @@ export function BunnyGame() {
 
             {inGame && <>
               <div className="hud" aria-label="Level progress">
+                <span className="hud-health" aria-label={`${hud.health} hearts remaining`}>{[0, 1, 2].map((heart) => <Heart key={heart} size={15} fill={heart < hud.health ? "currentColor" : "none"} />)}</span>
+                <span className="hud-separator" />
                 <span className="hud-item star-count"><Star size={17} fill="currentColor" /><b>{hud.stars}</b><span>/ 3</span></span>
                 <span className="hud-separator" />
                 <span className="hud-item"><CarrotIcon /><b>{hud.carrots}</b><span>/ 5</span></span>
