@@ -725,17 +725,17 @@ export function BunnyGame() {
                   aria-modal="true"
                   aria-labelledby="complete-title"
                 >
-                  <span className="panel-eyebrow">WHISPERING WOODS · COMPLETE</span>
+                  <span className="panel-eyebrow">{currentLevel === 1 ? "WHISPERING WOODS · COMPLETE" : "MUSHROOM GROVE · COMPLETE"}</span>
                   <div className="victory-bunny">
                     <span>✦</span>
                     <BunnyMark large />
                     <span>✦</span>
                   </div>
-                  <h2 id="complete-title">Home, sweet burrow!</h2>
+                  <h2 id="complete-title">{currentLevel === 1 ? "Home, sweet burrow!" : "The grove is glowing!"}</h2>
                   <p>
                     A brave little hop. A lovely little adventure.
                     <br />
-                    You made the forest a little brighter.
+                    {currentLevel === 1 ? "You made the forest a little brighter." : "You brought a little moonlight back to the grove."}
                   </p>
                   <div className="completion-time">
                     <Clock3 size={15} />
@@ -753,8 +753,8 @@ export function BunnyGame() {
                   <div className="personal-best">
                     <Trophy size={13} /> Personal best: {formatTime(best.time)}
                   </div>
-                  <button className="pixel-button" onClick={() => changeScreen("soon")}>
-                    What's next? <ArrowRight size={17} />
+                  <button className="pixel-button" onClick={() => currentLevel === 1 ? start(false, 2) : changeScreen("soon")}>
+                    {currentLevel === 1 ? "Enter Mushroom Grove" : "What is next?"} <ArrowRight size={17} />
                   </button>
                   <button className="text-button" onClick={() => start(false)}>
                     <RotateCcw size={14} /> Play this level again
@@ -803,7 +803,7 @@ export function BunnyGame() {
                 : "No timers. No worries. Just one more hop."}
             </span>
             <span className="chapter-note">
-              {inGame ? "LEVEL 01 OF A GROWING WORLD" : "CHAPTER 01 · WHISPERING WOODS"}
+              {inGame ? `LEVEL 0${currentLevel} OF A GROWING WORLD` : "CHAPTER 01 · WHISPERING WOODS"}
             </span>
           </div>
         </section>
