@@ -274,7 +274,7 @@ function critter(c: Ctx, enemy: Enemy, t: number, lavender: boolean) {
 
 export function render(c: Ctx, g: GameState, title = false) {
   c.imageSmoothingEnabled = false;
-  block(c, 0, 0, VIEW_W, VIEW_H, C.sky);
+  block(c, 0, 0, VIEW_W, VIEW_H, !title && g.level === 2 ? '#242044' : C.sky);
   const cam = title ? 0 : g.camera;
   const t = g.time;
 
@@ -286,7 +286,7 @@ export function render(c: Ctx, g: GameState, title = false) {
       0.8 + (i % 2) * 0.4,
     );
   for (let i = -1; i < 17; i++) pine(c, i * 76 - cam * 0.2, 259, 1.7 + (i % 3) * 0.2, C.far);
-  block(c, 0, 266, VIEW_W, 94, C.mist);
+  block(c, 0, 266, VIEW_W, 94, !title && g.level === 2 ? '#393354' : C.mist);
   for (let i = -1; i < 15; i++)
     tree(c, i * 115 - cam * 0.45, 292, 1.15 + (Math.abs(i) % 3) * 0.3, C.leaf);
 
@@ -309,7 +309,8 @@ export function render(c: Ctx, g: GameState, title = false) {
     itemArt(c, 530, 250 + Math.sin(t) * 3, "star");
     block(c, 475, 284, 6, 3, C.pink);
   } else {
-    water(c, 810, 326, 200, 34, t);
+    if (g.level === 1) water(c, 810, 326, 200, 34, t);
+    else block(c, 810, 326, 200, 34, '#51466f');
     for (const p of PLATFORMS) ground(c, p.x, p.y, p.w, p.h, p.h < 30);
     for (let i = 0; i < 50; i++) {
       const x = i * 31 + 12;
