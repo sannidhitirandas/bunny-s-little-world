@@ -19,6 +19,8 @@ export type Input = { left: boolean; right: boolean; jump: boolean };
 export type BunnyAnimation = "idle" | "walk" | "jump" | "fall" | "land";
 
 export type GameState = {
+  level: 1 | 2;
+  switchStage: number;
   bunny: Rect & {
     vx: number;
     vy: number;
@@ -64,8 +66,10 @@ export const BRIDGE: Rect = { x: 810, y: 300, w: 200, h: 12 };
 export const SWITCH: Rect = { x: 726, y: 294, w: 32, h: 6 };
 export const EXIT: Rect = { x: 1390, y: 248, w: 34, h: 52 };
 
-export function createGame(): GameState {
+export function createGame(level: 1 | 2 = 1): GameState {
   return {
+    level,
+    switchStage: 0,
     bunny: {
       x: START.x,
       y: START.y,
@@ -79,12 +83,22 @@ export function createGame(): GameState {
       animationTime: 0,
       landingTime: 0,
     },
-    items: [
+    items: level === 1 ? [
       { x: 302, y: 230, kind: "star", collected: false },
       { x: 580, y: 145, kind: "star", collected: false },
       { x: 1270, y: 187, kind: "star", collected: false },
       { x: 160, y: 280, kind: "carrot", collected: false },
       { x: 410, y: 189, kind: "carrot", collected: false },
+      { x: 660, y: 280, kind: "carrot", collected: false },
+      { x: 1060, y: 280, kind: "carrot", collected: false },
+      { x: 1160, y: 230, kind: "carrot", collected: false },
+      { x: 525, y: 145, kind: "key", collected: false },
+    ] : [
+      { x: 300, y: 230, kind: "star", collected: false },
+      { x: 575, y: 145, kind: "star", collected: false },
+      { x: 1270, y: 187, kind: "star", collected: false },
+      { x: 165, y: 280, kind: "carrot", collected: false },
+      { x: 420, y: 189, kind: "carrot", collected: false },
       { x: 660, y: 280, kind: "carrot", collected: false },
       { x: 1060, y: 280, kind: "carrot", collected: false },
       { x: 1160, y: 230, kind: "carrot", collected: false },
@@ -107,7 +121,7 @@ export function createGame(): GameState {
     stars: 0,
     carrots: 0,
     key: false,
-    message: "A little hop is all it takes. Follow the forest path!",
+    message: level === 1 ? "A little hop is all it takes. Follow the forest path!" : "Welcome to the Mushroom Grove! Find the glowing key and wake both runestones in order.",
     messageUntil: 5,
     particles: [],
   };
@@ -319,10 +333,28 @@ export function step(g: GameState, input: Input, dt: number): string[] {
     }
   }
 
-  if (!g.bridge && b.grounded && overlaps(b, { ...SWITCH, y: SWITCH.y - 4, h: 10 })) {
-    g.bridge = true;
-    sounds.push("switch");
-    tell("The bridge is awake! Your way through is open.");
+  if (g.level === 1) {
+    if (!g.bridge && b.grounded && overlaps(b, { ...SWITCH, y: SWITCH.y - 4, h: 10 })) {
+      g.bridge = true;
+      sounds.push("switch");
+      tell("The bridge is awake! Your way through is open.");
+    }
+  } else {
+    const groveSwitches = [
+      { x: 405, y: 294, w: 34, h: 10 },
+      { x: 726, y: 294, w: 32, h: 10 },
+    ];
+    const target = groveSwitches[g.switchStage];
+    if (target && b.grounded && overlaps(b, target)) {
+      g.switchStage += 1;
+      sounds.push("switch");
+      tell(g.switchStage === 1
+        ? "First runestone awakened! Find the second one further along."
+        : "Both runestones are glowing! The grove gate is open.");
+      if (g.switchStage === 2) g.bridge = true;
+    } else if (target && b.grounded && groveSwitches.some((plate, index) => index > g.switchStage && overlaps(b, plate))) {
+      tell("This runestone is asleep. Awaken the earlier one first!");
+    }
   }
   if (overlaps(b, EXIT)) {
     if (g.key && g.bridge) {
@@ -331,8 +363,8 @@ export function step(g: GameState, input: Input, dt: number): string[] {
     } else {
       tell(
         g.key
-          ? "Wake up the bridge with the pink switch first."
-          : "This door needs the woodland key. Look up in the treetops!",
+          ? (g.level === 1 ? "Wake up the bridge with the pink switch first." : "Wake both runestones in order to open the grove gate.")
+          : (g.level === 1 ? "This door needs the woodland key. Look up in the treetops!" : "The grove gate needs its glowing key. Look among the mushrooms!"),
       );
     }
   }
