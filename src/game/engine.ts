@@ -5,6 +5,7 @@ export const FIXED_STEP = 1 / 60;
 
 export type Rect = { x: number; y: number; w: number; h: number };
 export type Item = { x: number; y: number; kind: "star" | "carrot" | "key"; collected: boolean };
+export type Enemy = { x: number; y: number; w: number; h: number; vx: number; minX: number; maxX: number; alive: boolean };
 export type Input = { left: boolean; right: boolean; jump: boolean };
 export type BunnyAnimation = "idle" | "walk" | "jump" | "fall" | "land";
 
@@ -19,6 +20,9 @@ export type GameState = {
     landingTime: number;
   };
   items: Item[];
+  enemies: Enemy[];
+  health: number;
+  invulnerable: number;
   bridge: boolean;
   checkpoint: boolean;
   won: boolean;
@@ -77,6 +81,12 @@ export function createGame(): GameState {
       { x: 1160, y: 230, kind: "carrot", collected: false },
       { x: 525, y: 145, kind: "key", collected: false },
     ],
+    enemies: [
+      { x: 390, y: 282, w: 22, h: 18, vx: 38, minX: 365, maxX: 455, alive: true },
+      { x: 1120, y: 282, w: 22, h: 18, vx: -42, minX: 1080, maxX: 1205, alive: true },
+    ],
+    health: 3,
+    invulnerable: 0,
     bridge: false,
     checkpoint: false,
     won: false,
@@ -122,6 +132,8 @@ function respawn(g: GameState) {
   b.grounded = true;
   b.landingTime = 0.14;
   b.animation = "land";
+  g.health = 3;
+  g.invulnerable = 1.1;
   b.animationTime = 0;
   g.jumpBuffer = 0;
   g.coyoteTime = 0.1;
@@ -135,6 +147,15 @@ export function step(g: GameState, input: Input, dt: number): string[] {
   if (g.won) return [];
   dt = Math.max(0, Math.min(dt, 1 / 30));
   g.time += dt;
+  g.invulnerable = Math.max(0, g.invulnerable - dt);
+  for (const enemy of g.enemies) {
+    if (!enemy.alive) continue;
+    enemy.x += enemy.vx * dt;
+    if (enemy.x <= enemy.minX || enemy.x + enemy.w >= enemy.maxX) {
+      enemy.x = Math.max(enemy.minX, Math.min(enemy.maxX - enemy.w, enemy.x));
+      enemy.vx *= -1;
+    }
+  }
   const sounds: string[] = [];
   const b = g.bunny;
   const tell = (message: string) => {
@@ -198,6 +219,31 @@ export function step(g: GameState, input: Input, dt: number): string[] {
   if (b.y > 390) {
     respawn(g);
     sounds.push("fall");
+  }
+
+  for (const enemy of g.enemies) {
+    if (!enemy.alive || !overlaps(b, enemy)) continue;
+    if (b.vy > 0 && oldBottom <= enemy.y + 9) {
+      enemy.alive = false;
+      b.y = enemy.y - b.h;
+      b.vy = -190;
+      b.grounded = false;
+      sounds.push("stomp");
+      g.particles.push({ x: enemy.x + enemy.w / 2, y: enemy.y, life: 0.55, kind: "stomp" });
+      tell("Boing! A perfect little hop!");
+    } else if (g.invulnerable <= 0) {
+      g.health = Math.max(0, g.health - 1);
+      g.invulnerable = 1.15;
+      b.vx = b.x + b.w / 2 < enemy.x + enemy.w / 2 ? -125 : 125;
+      b.vy = -145;
+      b.grounded = false;
+      sounds.push("hurt");
+      tell(g.health > 0 ? "Ouch! Watch out for the woodland critters." : "Let's try that again from your waypoint!");
+      if (g.health === 0) {
+        respawn(g);
+        sounds.push("fall");
+      }
+    }
   }
 
   if (!g.checkpoint && b.grounded && b.x >= CHECKPOINT.triggerX) {
