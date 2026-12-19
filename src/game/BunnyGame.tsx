@@ -505,6 +505,7 @@ export function BunnyGame() {
                   <span><KeyRound /> Find the key in the treetops</span>
                   <span><Leaf /> Step on the pink bridge switch</span>
                   <span><Heart /> Follow the path to the woodland gate</span>
+                  <span><Heart /> Hop on critters from above; avoid their sides!</span>
                 </div>
                 <button className="pixel-button" onClick={closeTutorial}>Off we hop! <ArrowRight size={17} /></button>
                 <small>Stars & carrots are little bonus treasures.</small>
