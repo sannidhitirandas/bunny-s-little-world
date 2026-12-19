@@ -671,7 +671,7 @@ export function BunnyGame() {
                       <Leaf /> {currentLevel === 1 ? "Step on the pink bridge switch" : "Wake the two runestones in order"}
                     </span>
                     <span>
-                      <Heart /> Follow the path to the woodland gate
+                      <Heart /> {currentLevel === 1 ? "Follow the path to the woodland gate" : "Follow the path to the grove gate"}
                     </span>
                     <span>
                       <ArrowUp /> Stomp critters from above to bounce; avoid their sides!
