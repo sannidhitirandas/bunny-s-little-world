@@ -333,9 +333,18 @@ export function render(c: Ctx, g: GameState, title = false) {
       c.textAlign = "center";
       c.fillText("a sleepy bridge...", 910, 340);
     }
-    block(c, SWITCH.x - 2, 296, 36, 4, C.soil);
-    block(c, SWITCH.x, g.bridge ? 297 : 292, 32, g.bridge ? 3 : 6, g.bridge ? C.light : C.pink);
-    block(c, SWITCH.x + 12, 273, 8, 8, g.bridge ? C.light : C.pink);
+    if (g.level === 1) {
+      block(c, SWITCH.x - 2, 296, 36, 4, C.soil);
+      block(c, SWITCH.x, g.bridge ? 297 : 292, 32, g.bridge ? 3 : 6, g.bridge ? C.light : C.pink);
+      block(c, SWITCH.x + 12, 273, 8, 8, g.bridge ? C.light : C.pink);
+    } else {
+      for (const [index, x] of [405, 726].entries()) {
+        const awake = index < g.switchStage;
+        block(c, x - 2, 296, 38, 4, "#62527d");
+        block(c, x, awake ? 297 : 292, 34, awake ? 3 : 6, awake ? "#a8f0dc" : "#a58ad5");
+        block(c, x + 12, 273, 9, 8, awake ? "#d4fff0" : "#bd9bea");
+      }
+    }
     checkpoint(c, g.checkpoint, t);
     door(c, EXIT.x, EXIT.y, g.key && g.bridge);
 
