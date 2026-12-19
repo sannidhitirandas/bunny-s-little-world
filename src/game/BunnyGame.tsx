@@ -487,7 +487,7 @@ export function BunnyGame() {
               </div>
               {hud.checkpoint && <div className="checkpoint-status"><Flag size={12} /> Waypoint saved</div>}
               {!tutorial && screen === "playing" && hud.message && <div className="game-message" role="status"><BunnyMark /><span>{hud.message}</span></div>}
-              <button className="fit-view" onClick={fitView} aria-label="Fit game view" title="Reset zoom"><Maximize size={14} /></button>
+
             </>}
 
             {tutorial && screen === "playing" && <div className="modal-veil">
