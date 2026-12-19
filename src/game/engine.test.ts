@@ -106,7 +106,7 @@ describe("Woodland puzzle and progress", () => {
     const enemy = g.enemies[0]!;
     g.bunny.x = enemy.x;
     g.bunny.y = enemy.y - g.bunny.h - 2;
-    g.bunny.vy = 100;
+    g.bunny.vy = 220;
     g.bunny.grounded = false;
     step(g, idle, FIXED_STEP);
     expect(enemy.alive).toBe(false);
