@@ -758,7 +758,7 @@ export function BunnyGame() {
                   <button className="pixel-button" onClick={() => currentLevel === 1 ? start(false, 2) : changeScreen("soon")}>
                     {currentLevel === 1 ? "Enter Mushroom Grove" : "What is next?"} <ArrowRight size={17} />
                   </button>
-                  <button className="text-button" onClick={() => start(false)}>
+                  <button className="text-button" onClick={() => start(false, currentLevel)}>
                     <RotateCcw size={14} /> Play this level again
                   </button>
                 </div>
@@ -781,7 +781,7 @@ export function BunnyGame() {
                     <br />
                     There are more little wonders on the way.
                   </p>
-                  <button className="pixel-button" onClick={() => start(false)}>
+                  <button className="pixel-button" onClick={() => start(false, currentLevel)}>
                     Back to the woods <ArrowRight size={16} />
                   </button>
                   <button className="text-button" onClick={() => changeScreen("title")}>
