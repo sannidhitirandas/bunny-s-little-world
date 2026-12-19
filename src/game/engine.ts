@@ -83,27 +83,30 @@ export function createGame(level: 1 | 2 = 1): GameState {
       animationTime: 0,
       landingTime: 0,
     },
-    items: level === 1 ? [
-      { x: 302, y: 230, kind: "star", collected: false },
-      { x: 580, y: 145, kind: "star", collected: false },
-      { x: 1270, y: 187, kind: "star", collected: false },
-      { x: 160, y: 280, kind: "carrot", collected: false },
-      { x: 410, y: 189, kind: "carrot", collected: false },
-      { x: 660, y: 280, kind: "carrot", collected: false },
-      { x: 1060, y: 280, kind: "carrot", collected: false },
-      { x: 1160, y: 230, kind: "carrot", collected: false },
-      { x: 525, y: 145, kind: "key", collected: false },
-    ] : [
-      { x: 300, y: 230, kind: "star", collected: false },
-      { x: 575, y: 145, kind: "star", collected: false },
-      { x: 1270, y: 187, kind: "star", collected: false },
-      { x: 165, y: 280, kind: "carrot", collected: false },
-      { x: 420, y: 189, kind: "carrot", collected: false },
-      { x: 660, y: 280, kind: "carrot", collected: false },
-      { x: 1060, y: 280, kind: "carrot", collected: false },
-      { x: 1160, y: 230, kind: "carrot", collected: false },
-      { x: 525, y: 145, kind: "key", collected: false },
-    ],
+    items:
+      level === 1
+        ? [
+            { x: 302, y: 230, kind: "star", collected: false },
+            { x: 580, y: 145, kind: "star", collected: false },
+            { x: 1270, y: 187, kind: "star", collected: false },
+            { x: 160, y: 280, kind: "carrot", collected: false },
+            { x: 410, y: 189, kind: "carrot", collected: false },
+            { x: 660, y: 280, kind: "carrot", collected: false },
+            { x: 1060, y: 280, kind: "carrot", collected: false },
+            { x: 1160, y: 230, kind: "carrot", collected: false },
+            { x: 525, y: 145, kind: "key", collected: false },
+          ]
+        : [
+            { x: 300, y: 230, kind: "star", collected: false },
+            { x: 575, y: 145, kind: "star", collected: false },
+            { x: 1270, y: 187, kind: "star", collected: false },
+            { x: 165, y: 280, kind: "carrot", collected: false },
+            { x: 420, y: 189, kind: "carrot", collected: false },
+            { x: 660, y: 280, kind: "carrot", collected: false },
+            { x: 1060, y: 280, kind: "carrot", collected: false },
+            { x: 1160, y: 230, kind: "carrot", collected: false },
+            { x: 525, y: 145, kind: "key", collected: false },
+          ],
     enemies: [
       { x: 390, y: 282, w: 22, h: 18, vx: 38, minX: 365, maxX: 455, alive: true },
       { x: 1120, y: 282, w: 22, h: 18, vx: -42, minX: 1080, maxX: 1205, alive: true },
@@ -121,7 +124,10 @@ export function createGame(level: 1 | 2 = 1): GameState {
     stars: 0,
     carrots: 0,
     key: false,
-    message: level === 1 ? "A little hop is all it takes. Follow the forest path!" : "Welcome to the Mushroom Grove! Find the glowing key and wake both runestones in order.",
+    message:
+      level === 1
+        ? "A little hop is all it takes. Follow the forest path!"
+        : "Welcome to the Mushroom Grove! Find the glowing key and wake both runestones in order.",
     messageUntil: 5,
     particles: [],
   };
@@ -348,11 +354,17 @@ export function step(g: GameState, input: Input, dt: number): string[] {
     if (target && b.grounded && overlaps(b, target)) {
       g.switchStage += 1;
       sounds.push("switch");
-      tell(g.switchStage === 1
-        ? "First runestone awakened! Find the second one further along."
-        : "Both runestones are glowing! The grove gate is open.");
+      tell(
+        g.switchStage === 1
+          ? "First runestone awakened! Find the second one further along."
+          : "Both runestones are glowing! The grove gate is open.",
+      );
       if (g.switchStage === 2) g.bridge = true;
-    } else if (target && b.grounded && groveSwitches.some((plate, index) => index > g.switchStage && overlaps(b, plate))) {
+    } else if (
+      target &&
+      b.grounded &&
+      groveSwitches.some((plate, index) => index > g.switchStage && overlaps(b, plate))
+    ) {
       tell("This runestone is asleep. Awaken the earlier one first!");
     }
   }
@@ -363,8 +375,12 @@ export function step(g: GameState, input: Input, dt: number): string[] {
     } else {
       tell(
         g.key
-          ? (g.level === 1 ? "Wake up the bridge with the pink switch first." : "Wake both runestones in order to open the grove gate.")
-          : (g.level === 1 ? "This door needs the woodland key. Look up in the treetops!" : "The grove gate needs its glowing key. Look among the mushrooms!"),
+          ? g.level === 1
+            ? "Wake up the bridge with the pink switch first."
+            : "Wake both runestones in order to open the grove gate."
+          : g.level === 1
+            ? "This door needs the woodland key. Look up in the treetops!"
+            : "The grove gate needs its glowing key. Look among the mushrooms!",
       );
     }
   }

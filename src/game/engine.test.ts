@@ -366,7 +366,6 @@ describe("Checkpoint and restart", () => {
   });
 });
 
-
 describe("Enchanted Mushroom Grove level", () => {
   it("starts with fresh collectibles, hearts, enemies, and two ordered runestones", () => {
     const grove = createGame(2);
@@ -380,7 +379,9 @@ describe("Enchanted Mushroom Grove level", () => {
 
   it("requires the first runestone before the second and opens the grove bridge only after both", () => {
     const grove = createGame(2);
-    grove.enemies.forEach((enemy) => { enemy.alive = false; });
+    grove.enemies.forEach((enemy) => {
+      enemy.alive = false;
+    });
     grove.bunny.x = 726;
     step(grove, idle, FIXED_STEP);
     expect(grove.switchStage).toBe(0);
@@ -397,7 +398,9 @@ describe("Enchanted Mushroom Grove level", () => {
 
   it("requires the grove key as well as both runestones to finish Level 2", () => {
     const grove = createGame(2);
-    grove.enemies.forEach((enemy) => { enemy.alive = false; });
+    grove.enemies.forEach((enemy) => {
+      enemy.alive = false;
+    });
     grove.switchStage = 2;
     grove.bridge = true;
     grove.bunny.x = EXIT.x;
