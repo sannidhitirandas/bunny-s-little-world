@@ -41,6 +41,7 @@ const emptyHud = {
   carrots: 0,
   key: false,
   bridge: false,
+  switchStage: 0,
   checkpoint: false,
   health: 3,
   message: "",
@@ -300,6 +301,7 @@ export function BunnyGame() {
           carrots: game.carrots,
           key: game.key,
           bridge: game.bridge,
+          switchStage: game.switchStage,
           checkpoint: game.checkpoint,
           health: game.health,
           message: game.time < game.messageUntil ? game.message : "",
@@ -630,7 +632,7 @@ export function BunnyGame() {
                 </div>
                 <div className={`bridge-status ${hud.bridge ? "is-done" : ""}`}>
                   {hud.bridge ? <Check size={14} /> : <span className="little-dot" />}
-                  {hud.bridge ? "Bridge awake" : "Bridge asleep"}
+                  {currentLevel === 1 ? (hud.bridge ? "Bridge awake" : "Bridge asleep") : `Runestones ${hud.switchStage}/2`}
                 </div>
                 {hud.checkpoint && (
                   <div className="checkpoint-status">
@@ -658,7 +660,7 @@ export function BunnyGame() {
                   <BunnyMark large />
                   <h2 id="tutorial-title">A hop away from home</h2>
                   <p>
-                    The woodland gate is locked.
+                    {currentLevel === 1 ? "The woodland gate is locked." : "The grove gate is sealed. Wake two runestones in order."}
                     <br />A little curiosity will lead you through.
                   </p>
                   <div className="tutorial-steps">
@@ -666,7 +668,7 @@ export function BunnyGame() {
                       <KeyRound /> Find the key in the treetops
                     </span>
                     <span>
-                      <Leaf /> Step on the pink bridge switch
+                      <Leaf /> {currentLevel === 1 ? "Step on the pink bridge switch" : "Wake the two runestones in order"}
                     </span>
                     <span>
                       <Heart /> Follow the path to the woodland gate
