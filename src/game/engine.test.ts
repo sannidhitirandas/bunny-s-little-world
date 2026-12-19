@@ -89,6 +89,61 @@ describe("Woodland movement and collisions", () => {
 });
 
 describe("Woodland puzzle and progress", () => {
+  it("patrols woodland critters and reverses at their boundaries", () => {
+    const g = createGame();
+    const enemy = g.enemies[0]!;
+    const start = enemy.x;
+    advance(g, 30);
+    expect(enemy.x).toBeGreaterThan(start);
+    enemy.x = enemy.maxX - enemy.w;
+    enemy.vx = Math.abs(enemy.vx);
+    step(g, idle, FIXED_STEP);
+    expect(enemy.vx).toBeLessThan(0);
+  });
+
+  it("lets the bunny stomp a critter safely from above", () => {
+    const g = createGame();
+    const enemy = g.enemies[0]!;
+    g.bunny.x = enemy.x;
+    g.bunny.y = enemy.y - g.bunny.h - 2;
+    g.bunny.vy = 100;
+    g.bunny.grounded = false;
+    step(g, idle, FIXED_STEP);
+    expect(enemy.alive).toBe(false);
+    expect(g.health).toBe(3);
+    expect(g.bunny.vy).toBeLessThan(0);
+  });
+
+  it("damages the bunny on a side collision and grants brief invulnerability", () => {
+    const g = createGame();
+    const enemy = g.enemies[0]!;
+    g.bunny.x = enemy.x;
+    g.bunny.y = enemy.y;
+    g.bunny.grounded = false;
+    g.bunny.vy = 0;
+    step(g, idle, FIXED_STEP);
+    expect(g.health).toBe(2);
+    const health = g.health;
+    g.bunny.x = enemy.x;
+    g.bunny.y = enemy.y;
+    g.bunny.vy = 0;
+    step(g, idle, FIXED_STEP);
+    expect(g.health).toBe(health);
+  });
+
+  it("respawns with full hearts after losing the last heart", () => {
+    const g = createGame();
+    const enemy = g.enemies[0]!;
+    g.health = 1;
+    g.bunny.x = enemy.x;
+    g.bunny.y = enemy.y;
+    g.bunny.grounded = false;
+    g.bunny.vy = 0;
+    step(g, idle, FIXED_STEP);
+    expect(g.health).toBe(3);
+    expect(g.bunny.x).toBe(START.x);
+  });
+
   it("collects each treasure only once", () => {
     const g = createGame();
     g.bunny.x = 150;
