@@ -526,7 +526,7 @@ export function BunnyGame() {
                   </button>
                   <button
                     className="icon-button"
-                    onClick={() => start(false)}
+                    onClick={() => start(false, currentLevel)}
                     aria-label="Restart level"
                     title="Restart level"
                   >
