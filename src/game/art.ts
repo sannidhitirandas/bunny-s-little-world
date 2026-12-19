@@ -318,11 +318,24 @@ export function render(c: Ctx, g: GameState, title = false) {
     }
 
     for (const i of g.items) if (!i.collected) itemArt(c, i.x, i.y + Math.sin(t * 3 + i.x) * 2, i.kind);
-    for (const p of g.particles) block(c, p.x, p.y, 2, 2, p.kind === "carrot" ? C.orange : C.yellow);
+    for (const enemy of g.enemies) {
+      if (!enemy.alive) continue;
+      const bob = Math.floor(t * 5) % 2;
+      block(c, enemy.x + 2, enemy.y + 5 + bob, enemy.w - 4, enemy.h - 5, C.rose);
+      block(c, enemy.x, enemy.y + 8 + bob, enemy.w, enemy.h - 8, C.pink);
+      block(c, enemy.x + 4, enemy.y + 2 + bob, 5, 5, C.cream);
+      block(c, enemy.x + 14, enemy.y + 2 + bob, 5, 5, C.cream);
+      block(c, enemy.x + 6, enemy.y + 4 + bob, 2, 2, C.dark);
+      block(c, enemy.x + 16, enemy.y + 4 + bob, 2, 2, C.dark);
+      block(c, enemy.x + 9, enemy.y + 11 + bob, 4, 2, C.rose);
+    }
+    for (const p of g.particles) block(c, p.x, p.y, 2, 2, p.kind === "carrot" ? C.orange : p.kind === "stomp" ? C.pink : C.yellow);
     const b = g.bunny;
     shadow(c, g);
     const frame = Math.floor(b.animationTime * (b.animation === "walk" ? 10 : 3)) % 4;
+    if (g.invulnerable > 0 && Math.floor(t * 14) % 2 === 0) c.globalAlpha = 0.42;
     bunny(c, b.x, b.y, b.facing, b.animation, frame);
+    c.globalAlpha = 1;
   }
   c.restore();
 
